@@ -20,7 +20,6 @@ API_URL_ANALYZE_TEXT = "http://localhost:8000/analyze-text"
 API_URL_MASK = "http://localhost:8000/mask"
 
 # Инициализируем локальные инстансы для мгновенного fallback-режима
-@st.cache_resource
 def get_local_ml():
     return PrivacyAnalyzer(), PrivacyMasker()
 
