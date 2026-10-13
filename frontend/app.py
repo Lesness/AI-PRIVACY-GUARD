@@ -10,6 +10,12 @@ ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
+import importlib
+import backend.ml_core.analyzer
+import backend.ml_core.masker
+importlib.reload(backend.ml_core.analyzer)
+importlib.reload(backend.ml_core.masker)
+
 from backend.parsers.pdf_parser import extract_text_from_pdf
 from backend.parsers.docx_parser import extract_text_from_docx
 from backend.ml_core.analyzer import PrivacyAnalyzer
@@ -18,6 +24,67 @@ from backend.ml_core.masker import PrivacyMasker
 API_URL_UPLOAD = "http://localhost:8000/upload"
 API_URL_ANALYZE_TEXT = "http://localhost:8000/analyze-text"
 API_URL_MASK = "http://localhost:8000/mask"
+
+# Юридические основания по законодательству Республики Казахстан
+LEGAL_BASES = {
+    "IIN": {
+        "risk": "Критичный",
+        "ground": "ст. 6 Закона РК «О персональных данных», ст. 21 Цифрового кодекса РК: главный национальный идентификатор (нематериальное благо). Запрет трансграничной передачи (ст. 16).",
+        "recommendation": "Обязательно обезличить! Критический риск профилирования."
+    },
+    "DOC": {
+        "risk": "Критичный",
+        "ground": "ст. 6 и ст. 11 Закона РК «О персональных данных»: реквизиты удостоверения личности/паспорта (данные ограниченного доступа).",
+        "recommendation": "Обязательно обезличить! Не требуется для анализа документа."
+    },
+    "FIO": {
+        "risk": "Высокий",
+        "ground": "ст. 6 Закона РК «О персональных данных», ст. 21 Конституции РК, ст. 114 ГК РК: прямой идентификатор личности и тайна личной жизни. Передача без согласия нарушает ст. 8 и ст. 16.",
+        "recommendation": "Рекомендуется маскировать с сохранением контекстной роли."
+    },
+    "PHONE": {
+        "risk": "Средний",
+        "ground": "ст. 11 Закона РК «О персональных данных», ст. 21 Конституции РК: тайна телефонных сообщений и контактные данные субъекта.",
+        "recommendation": "Рекомендуется скрыть для предотвращения утечки контактов."
+    },
+    "EMAIL": {
+        "risk": "Средний",
+        "ground": "ст. 11 Закона РК «О персональных данных», ст. 21 Конституции РК: электронный идентификатор и тайна переписки.",
+        "recommendation": "Рекомендуется маскировать."
+    },
+    "IBAN": {
+        "risk": "Средний",
+        "ground": "ст. 50 Закона РК «О банках и банковской деятельности»: банковская тайна и финансовые реквизиты счетов.",
+        "recommendation": "Рекомендуется скрыть номер счета."
+    },
+    "ADDRESS": {
+        "risk": "Средний",
+        "ground": "ст. 11 Закона РК «О персональных данных», ст. 21 Конституции РК: сведения о месте жительства/регистрации (тайна личной жизни).",
+        "recommendation": "Рекомендуется скрыть точные адресные реквизиты (улица, дом, квартира)."
+    },
+    "LOCATION": {
+        "risk": "Низкий",
+        "ground": "Общее географическое наименование (город/регион). Без привязки к улице не позволяет идентифицировать конкретное лицо.",
+        "recommendation": "Обычно безопасно оставить (по умолчанию не маскируется)."
+    },
+    "ORGANIZATION": {
+        "risk": "Низкий",
+        "ground": "ст. 16 и ст. 20 Цифрового кодекса РК: наименования юридических лиц из публичных реестров, не относятся к ПД физлиц.",
+        "recommendation": "Можно оставить в тексте (по умолчанию не маскируется)."
+    }
+}
+
+def enrich_entities_with_rk_law(entities):
+    for ent in entities:
+        etype = ent.get("type", "")
+        lb = LEGAL_BASES.get(etype, {})
+        if lb:
+            ent["risk_level"] = lb.get("risk", ent.get("risk_level", "Средний"))
+            ent["legal_ground"] = lb.get("ground", ent.get("legal_ground", ""))
+            ent["recommendation"] = lb.get("recommendation", ent.get("recommendation", ""))
+        if "legal_ground" in ent and ent["legal_ground"]:
+            ent["legal_ground"] = ent["legal_ground"].replace("ст. 18 Конституции", "ст. 21 Конституции").replace("18 Конституции", "21 Конституции")
+    return entities
 
 # Инициализируем локальные инстансы для мгновенного fallback-режима
 def get_local_ml():
@@ -102,14 +169,14 @@ with tab_file:
                     if response.status_code == 200:
                         data = response.json()
                         st.session_state.extracted_text = data.get("extracted_text", "")
-                        st.session_state.entities = data.get("entities", [])
+                        st.session_state.entities = enrich_entities_with_rk_law(data.get("entities", []))
                     else:
                         raise Exception("API returned error")
                 except Exception:
                     # Автономный режим (для облачного Streamlit Cloud)
                     text, entities = parse_and_analyze_file(uploaded_file.name, uploaded_file.getvalue())
                     st.session_state.extracted_text = text
-                    st.session_state.entities = entities
+                    st.session_state.entities = enrich_entities_with_rk_law(entities)
                     
                 st.session_state.masked_text = ""
                 st.session_state.doc_name = uploaded_file.name
@@ -125,12 +192,12 @@ with tab_paste:
                     if res.status_code == 200:
                         data = res.json()
                         st.session_state.extracted_text = data.get("extracted_text", "")
-                        st.session_state.entities = data.get("entities", [])
+                        st.session_state.entities = enrich_entities_with_rk_law(data.get("entities", []))
                     else:
                         raise Exception("API returned error")
                 except Exception:
                     st.session_state.extracted_text = raw_input
-                    st.session_state.entities = local_analyzer.analyze(raw_input)
+                    st.session_state.entities = enrich_entities_with_rk_law(local_analyzer.analyze(raw_input))
                     
                 st.session_state.masked_text = ""
                 st.session_state.doc_name = "direct_text_input"
@@ -165,6 +232,7 @@ if st.session_state.extracted_text:
         st.write("Проверьте найденные идентификаторы и выберите режим маскирования:")
         
         if st.session_state.entities:
+            st.session_state.entities = enrich_entities_with_rk_law(st.session_state.entities)
             table_data = []
             for i, ent in enumerate(st.session_state.entities):
                 table_data.append({
