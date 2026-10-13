@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+python-multipart
+python-docx
+pdfplumber
+streamlit
+pandas
+requests
+natasha
+setuptools<70.0.0
