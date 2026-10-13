@@ -2,10 +2,45 @@ import streamlit as st
 import requests
 import pandas as pd
 from datetime import datetime
+import os
+import sys
+
+# Добавляем корневую директорию проекта в sys.path для автономной работы в облаке
+ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+if ROOT_DIR not in sys.path:
+    sys.path.insert(0, ROOT_DIR)
+
+from backend.parsers.pdf_parser import extract_text_from_pdf
+from backend.parsers.docx_parser import extract_text_from_docx
+from backend.ml_core.analyzer import PrivacyAnalyzer
+from backend.ml_core.masker import PrivacyMasker
 
 API_URL_UPLOAD = "http://localhost:8000/upload"
 API_URL_ANALYZE_TEXT = "http://localhost:8000/analyze-text"
 API_URL_MASK = "http://localhost:8000/mask"
+
+# Инициализируем локальные инстансы для мгновенного fallback-режима
+@st.cache_resource
+def get_local_ml():
+    return PrivacyAnalyzer(), PrivacyMasker()
+
+local_analyzer, local_masker = get_local_ml()
+
+def parse_and_analyze_file(name, content):
+    fname = name.lower()
+    if fname.endswith(".txt"):
+        try:
+            text = content.decode("utf-8")
+        except UnicodeDecodeError:
+            text = content.decode("windows-1251", errors="ignore")
+    elif fname.endswith(".pdf"):
+        text = extract_text_from_pdf(content)
+    elif fname.endswith(".docx"):
+        text = extract_text_from_docx(content)
+    else:
+        text = ""
+    entities = local_analyzer.analyze(text)
+    return text, entities
 
 st.set_page_config(
     page_title="AI Privacy Guard | LawLight",
@@ -55,19 +90,24 @@ with tab_file:
         if st.button("🚀 Извлечь текст и запустить Privacy-анализ", key="btn_upload", type="primary"):
             with st.spinner("Извлечение текста и NLP-анализ на соответствие Закону РК..."):
                 try:
+                    # Попытка через API, если недоступен — прямой вызов локального ядра
                     files = {"file": (uploaded_file.name, uploaded_file.getvalue(), uploaded_file.type)}
-                    response = requests.post(API_URL_UPLOAD, files=files, timeout=60)
+                    response = requests.post(API_URL_UPLOAD, files=files, timeout=3)
                     if response.status_code == 200:
                         data = response.json()
                         st.session_state.extracted_text = data.get("extracted_text", "")
                         st.session_state.entities = data.get("entities", [])
-                        st.session_state.masked_text = ""
-                        st.session_state.doc_name = uploaded_file.name
-                        st.success(f"Документ успешно обработан! Обнаружено сущностей: {len(st.session_state.entities)}")
                     else:
-                        st.error(f"Ошибка бэкенда: {response.text}")
-                except Exception as e:
-                    st.error(f"Не удалось подключиться к серверу API: {e}")
+                        raise Exception("API returned error")
+                except Exception:
+                    # Автономный режим (для облачного Streamlit Cloud)
+                    text, entities = parse_and_analyze_file(uploaded_file.name, uploaded_file.getvalue())
+                    st.session_state.extracted_text = text
+                    st.session_state.entities = entities
+                    
+                st.session_state.masked_text = ""
+                st.session_state.doc_name = uploaded_file.name
+                st.success(f"Документ успешно обработан! Обнаружено сущностей: {len(st.session_state.entities)}")
 
 with tab_paste:
     raw_input = st.text_area("Вставьте текст договора или запроса сюда:", height=150, placeholder="ТОО МФО... БИН... ФИО...")
@@ -75,18 +115,20 @@ with tab_paste:
         if raw_input.strip():
             with st.spinner("NLP-анализ текста..."):
                 try:
-                    res = requests.post(API_URL_ANALYZE_TEXT, json={"text": raw_input}, timeout=60)
+                    res = requests.post(API_URL_ANALYZE_TEXT, json={"text": raw_input}, timeout=3)
                     if res.status_code == 200:
                         data = res.json()
                         st.session_state.extracted_text = data.get("extracted_text", "")
                         st.session_state.entities = data.get("entities", [])
-                        st.session_state.masked_text = ""
-                        st.session_state.doc_name = "direct_text_input"
-                        st.success("Анализ завершен!")
                     else:
-                        st.error(f"Ошибка: {res.text}")
-                except Exception as e:
-                    st.error(f"Ошибка подключения: {e}")
+                        raise Exception("API returned error")
+                except Exception:
+                    st.session_state.extracted_text = raw_input
+                    st.session_state.entities = local_analyzer.analyze(raw_input)
+                    
+                st.session_state.masked_text = ""
+                st.session_state.doc_name = "direct_text_input"
+                st.success("Анализ завершен!")
         else:
             st.warning("Пожалуйста, введите текст для анализа.")
 
@@ -117,7 +159,6 @@ if st.session_state.extracted_text:
         st.write("Проверьте найденные идентификаторы и выберите режим маскирования:")
         
         if st.session_state.entities:
-            # Формируем таблицу
             table_data = []
             for i, ent in enumerate(st.session_state.entities):
                 table_data.append({
@@ -163,16 +204,23 @@ if st.session_state.extracted_text:
             with c_btn1:
                 if st.button("🛡️ Сформировать безопасную версию (Обезличить)", type="primary", use_container_width=True):
                     with st.spinner("Контекстное маскирование..."):
-                        payload = {
-                            "text": st.session_state.extracted_text,
-                            "entities": st.session_state.entities
-                        }
-                        mask_res = requests.post(API_URL_MASK, json=payload)
-                        if mask_res.status_code == 200:
-                            st.session_state.masked_text = mask_res.json().get("masked_text", "")
-                            st.success("Безопасная версия готова к отправке в ИИ!")
-                        else:
-                            st.error(f"Ошибка маскирования: {mask_res.text}")
+                        try:
+                            payload = {
+                                "text": st.session_state.extracted_text,
+                                "entities": st.session_state.entities
+                            }
+                            mask_res = requests.post(API_URL_MASK, json=payload, timeout=3)
+                            if mask_res.status_code == 200:
+                                st.session_state.masked_text = mask_res.json().get("masked_text", "")
+                            else:
+                                raise Exception()
+                        except Exception:
+                            # Локальный fallback
+                            st.session_state.masked_text = local_masker.mask_text(
+                                st.session_state.extracted_text,
+                                st.session_state.entities
+                            )
+                        st.success("Безопасная версия готова к отправке в ИИ!")
         else:
             st.success("✅ Персональные данные ограниченного доступа не найдены.")
 
