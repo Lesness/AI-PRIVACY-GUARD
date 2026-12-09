@@ -1,3 +1,4 @@
+import html
 import os
 import re
 import sys
@@ -19,9 +20,9 @@ from backend.parsers.docx_parser import extract_text_from_docx, mask_docx_bytes
 from backend.parsers.pdf_parser import extract_text_from_image_detailed, extract_text_from_pdf_detailed
 
 try:
-    from frontend.i18n import LANGUAGES, get_localized_legal, get_localized_risk, t
+    from frontend.i18n import DEMO_CONTRACTS, LANGUAGES, get_localized_legal, get_localized_risk, t
 except ImportError:
-    from i18n import LANGUAGES, get_localized_legal, get_localized_risk, t
+    from i18n import DEMO_CONTRACTS, LANGUAGES, get_localized_legal, get_localized_risk, t
 
 st.set_page_config(
     page_title="AI Privacy Guard | LawLight",
@@ -105,6 +106,65 @@ def add_manual_entities(text: str, existing_entities: list, query: str, ent_type
     return updated, added
 
 
+_RISK_STYLES = {
+    "Критичный": ("rgba(239, 68, 68, 0.22)", "#ef4444", "#dc2626"),
+    "Высокий": ("rgba(249, 115, 22, 0.22)", "#f97316", "#ea580c"),
+    "Средний": ("rgba(234, 179, 8, 0.22)", "#eab308", "#ca8a04"),
+    "Низкий": ("rgba(16, 185, 129, 0.18)", "#10b981", "#059669"),
+}
+
+
+def render_highlighted_html(text: str, entities: list, lang: str) -> str:
+    """Рендерит исходный текст с цветной подсветкой найденных ПД и защитой от XSS (html.escape)."""
+    if not text:
+        return ""
+
+    parts = []
+    cursor = 0
+    for ent in sorted(entities or [], key=lambda x: (x["start"], -x["end"])):
+        start = max(ent.get("start", 0), cursor)
+        end = min(ent.get("end", 0), len(text))
+        if end <= start:
+            continue
+
+        if start > cursor:
+            parts.append(html.escape(text[cursor:start]))
+
+        risk_ru = ent.get("risk_level", "Средний")
+        bg, border, badge_bg = _RISK_STYLES.get(risk_ru, _RISK_STYLES["Средний"])
+        action = ent.get("action", "mask")
+        border_style = "dashed" if action == "keep" else "solid"
+        opacity = "0.65" if action == "keep" else "1.0"
+
+        etype = html.escape(str(ent.get("type", "")), quote=True)
+        loc_risk = get_localized_risk(risk_ru, lang)
+        loc_ground, _ = get_localized_legal(
+            ent.get("type", ""), lang, ent.get("legal_ground", ""), ent.get("recommendation", "")
+        )
+        tooltip = html.escape(f"{etype} | {loc_risk} | {action.upper()} — {loc_ground}", quote=True)
+        span_html = html.escape(text[start:end])
+
+        parts.append(
+            f'<mark title="{tooltip}" style="background:{bg};border:1px {border_style} {border};'
+            f'border-radius:4px;padding:1px 4px;color:inherit;opacity:{opacity};">'
+            f'{span_html}'
+            f'<sup style="background:{badge_bg};color:#ffffff;font-size:0.65em;padding:0 4px;'
+            f'border-radius:3px;margin-left:3px;font-weight:600;">{etype}</sup></mark>'
+        )
+        cursor = end
+
+    if cursor < len(text):
+        parts.append(html.escape(text[cursor:]))
+
+    body = "".join(parts)
+    return (
+        '<div style="height:490px;overflow-y:auto;white-space:pre-wrap;line-height:1.65;'
+        'padding:14px;border-radius:8px;border:1px solid rgba(128,128,128,0.28);'
+        'font-size:0.93rem;">'
+        f"{body}</div>"
+    )
+
+
 # Боковая панель с выбором языка, оператором и правовой справкой
 with st.sidebar:
     lang = st.selectbox(
@@ -139,6 +199,33 @@ defaults = {
 for k, v in defaults.items():
     if k not in st.session_state:
         st.session_state[k] = v
+
+# Панель быстрого старта с демо-договорами (RU / KZ / EN)
+st.caption(t(lang, "demo_bar_label"))
+d_col1, d_col2, d_col3 = st.columns(3)
+demo_clicked = None
+with d_col1:
+    if st.button(t(lang, "btn_demo_ru"), key="btn_demo_ru", use_container_width=True):
+        demo_clicked = "ru"
+with d_col2:
+    if st.button(t(lang, "btn_demo_kz"), key="btn_demo_kz", use_container_width=True):
+        demo_clicked = "kk"
+with d_col3:
+    if st.button(t(lang, "btn_demo_en"), key="btn_demo_en", use_container_width=True):
+        demo_clicked = "en"
+
+if demo_clicked:
+    demo_text = DEMO_CONTRACTS[demo_clicked]
+    st.session_state.extracted_text = demo_text
+    st.session_state.entities = local_analyzer.analyze(demo_text)
+    st.session_state.upload_meta = {}
+    st.session_state.uploaded_docx_bytes = None
+    st.session_state.masked_docx_bytes = None
+    st.session_state.masked_text = ""
+    st.session_state.mapping = {}
+    st.session_state.unmasked_text = ""
+    st.session_state.doc_name = f"demo_contract_{demo_clicked}.txt"
+    st.success(t(lang, "demo_loaded", count=len(st.session_state.entities)))
 
 tab_file, tab_paste = st.tabs([t(lang, "tab_file"), t(lang, "tab_paste")])
 
@@ -248,7 +335,18 @@ if st.session_state.extracted_text:
 
     with col_orig:
         st.subheader(t(lang, "orig_subheader"))
-        st.text_area(t(lang, "orig_text_label"), st.session_state.extracted_text, height=520, disabled=True)
+        orig_tab_hl, orig_tab_plain = st.tabs([t(lang, "view_highlighted"), t(lang, "view_plain")])
+        with orig_tab_hl:
+            st.caption(
+                f"🔴 {t(lang, 'legend_crit')}  •  🟠 {t(lang, 'legend_high')}  •  "
+                f"🟡 {t(lang, 'legend_med')}  •  🟢 {t(lang, 'legend_low')}"
+            )
+            st.markdown(
+                render_highlighted_html(st.session_state.extracted_text, st.session_state.entities, lang),
+                unsafe_allow_html=True,
+            )
+        with orig_tab_plain:
+            st.text_area(t(lang, "orig_text_label"), st.session_state.extracted_text, height=490, disabled=True)
 
     with col_pdl:
         st.subheader(t(lang, "pdl_subheader"))
@@ -319,7 +417,7 @@ if st.session_state.extracted_text:
             with man_col2:
                 manual_type = st.selectbox(
                     t(lang, "manual_category"),
-                    ["CUSTOM", "FIO", "IIN", "DOC", "PHONE", "EMAIL", "ADDRESS", "IBAN"],
+                    ["CUSTOM", "FIO", "IIN", "CARD", "DOC", "PHONE", "EMAIL", "ADDRESS", "IBAN", "CAR_PLATE"],
                     key="manual_type",
                 )
             if st.button(t(lang, "manual_btn"), key="btn_add_manual"):
@@ -389,11 +487,16 @@ if st.session_state.masked_text:
 
     with res_col1:
         st.subheader(t(lang, "safe_text_subheader"))
-        st.text_area(
-            t(lang, "safe_text_label"),
-            st.session_state.masked_text,
-            height=380,
-        )
+        safe_tab_cp, safe_tab_ed = st.tabs([t(lang, "safe_tab_copy"), t(lang, "safe_tab_edit")])
+        with safe_tab_cp:
+            st.caption(t(lang, "safe_copy_hint"))
+            st.code(st.session_state.masked_text, language=None)
+        with safe_tab_ed:
+            st.text_area(
+                t(lang, "safe_text_label"),
+                st.session_state.masked_text,
+                height=380,
+            )
         dl_col1, dl_col2 = st.columns(2)
         with dl_col1:
             st.download_button(
@@ -478,11 +581,16 @@ if st.session_state.masked_text:
                 st.session_state.unmasked_text = local_masker.unmask_text(llm_response, st.session_state.mapping)
 
     if st.session_state.unmasked_text:
-        st.text_area(
-            t(lang, "unmasked_label"),
-            st.session_state.unmasked_text,
-            height=200,
-        )
+        un_tab_cp, un_tab_ed = st.tabs([t(lang, "unmasked_tab_copy"), t(lang, "unmasked_tab_edit")])
+        with un_tab_cp:
+            st.caption(t(lang, "safe_copy_hint"))
+            st.code(st.session_state.unmasked_text, language=None)
+        with un_tab_ed:
+            st.text_area(
+                t(lang, "unmasked_label"),
+                st.session_state.unmasked_text,
+                height=200,
+            )
         st.download_button(
             label=t(lang, "btn_dl_unmasked"),
             data=st.session_state.unmasked_text,

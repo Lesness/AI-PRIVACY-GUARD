@@ -73,9 +73,9 @@ TRANSLATIONS = {
         "paste_empty_warn": "Пожалуйста, введите текст для анализа.",
         "ocr_used_info": "🔎 Обнаружен скан-документ: текст извлечён с помощью локального Tesseract OCR.",
         "ocr_missing_warning": "Загруженный документ является сканом или изображением без текстового слоя, а движок Tesseract OCR не установлен в системе. Распознайте файл или загрузите DOCX/TXT.",
-        "metric_crit": "🔴 Критический риск (ИИН/Паспорт)",
+        "metric_crit": "🔴 Критический риск (ИИН/Паспорт/Карта)",
         "metric_high": "🟠 Высокий риск (ФИО/Конф.)",
-        "metric_med": "🟡 Средний риск (Тел/Email/Адрес/IBAN)",
+        "metric_med": "🟡 Средний риск (Тел/Email/Адрес/IBAN/Авто)",
         "metric_low": "🟢 Низкий риск (БИН/Организации/Города)",
         "orig_subheader": "📄 Исходный текст документа",
         "orig_text_label": "Оригинальный контент",
@@ -129,6 +129,22 @@ TRANSLATIONS = {
         "log_col_masked": "Обезличено",
         "log_col_crit_unmasked": "Крит. не скрыто",
         "log_col_high_unmasked": "Высок. не скрыто",
+        "demo_bar_label": "⚡ Быстрый старт — загрузить пример договора для проверки:",
+        "btn_demo_ru": "🇷🇺 Демо-договор (RU)",
+        "btn_demo_kz": "🇰🇿 Үлгі шарт (KZ)",
+        "btn_demo_en": "🇬🇧 AIFC Contract (EN)",
+        "demo_loaded": "Загружен демо-договор! Обнаружено сущностей: {count}",
+        "view_highlighted": "🎨 С подсветкой ПД",
+        "view_plain": "📝 Обычный текст",
+        "legend_crit": "Критичный",
+        "legend_high": "Высокий",
+        "legend_med": "Средний",
+        "legend_low": "Низкий",
+        "safe_tab_copy": "📋 Копировать в 1 клик",
+        "safe_tab_edit": "📝 Просмотр текста",
+        "safe_copy_hint": "Нажмите иконку копирования в правом верхнем углу блока ниже:",
+        "unmasked_tab_copy": "📋 Копировать в 1 клик",
+        "unmasked_tab_edit": "📝 Просмотр текста",
     },
     "kk": {
         "operator_label": "👤 Оператор (АҚ есебі үшін)",
@@ -168,9 +184,9 @@ TRANSLATIONS = {
         "paste_empty_warn": "Талдау үшін мәтін енгізіңіз.",
         "ocr_used_info": "🔎 Скан-құжат анықталды: мәтін жергілікті Tesseract OCR арқылы шығарылды.",
         "ocr_missing_warning": "Жүктелген құжат — мәтіндік қабаты жоқ скан немесе сурет, ал жүйеде Tesseract OCR орнатылмаған. Файлды танып немесе DOCX/TXT жүктеңіз.",
-        "metric_crit": "🔴 Сыни тәуекел (ЖСН/Құжат)",
+        "metric_crit": "🔴 Сыни тәуекел (ЖСН/Құжат/Карта)",
         "metric_high": "🟠 Жоғары тәуекел (Аты-жөні/Құпия)",
-        "metric_med": "🟡 Орташа тәуекел (Тел/Email/Мекенжай/IBAN)",
+        "metric_med": "🟡 Орташа тәуекел (Тел/Email/Мекенжай/IBAN/Авто)",
         "metric_low": "🟢 Төмен тәуекел (БСН/Ұйымдар/Қалалар)",
         "orig_subheader": "📄 Құжаттың бастапқы мәтіні",
         "orig_text_label": "Түпнұсқа мазмұны",
@@ -224,6 +240,22 @@ TRANSLATIONS = {
         "log_col_masked": "Иесіздендірілді",
         "log_col_crit_unmasked": "Сыни ашық",
         "log_col_high_unmasked": "Жоғары ашық",
+        "demo_bar_label": "⚡ Жылдам бастау — тексеру үшін үлгі шартты жүктеу:",
+        "btn_demo_ru": "🇷🇺 Демо-шарт (RU)",
+        "btn_demo_kz": "🇰🇿 Үлгі шарт (KZ)",
+        "btn_demo_en": "🇬🇧 AIFC Шарт (EN)",
+        "demo_loaded": "Үлгі шарт жүктелді! Анықталған нысандар: {count}",
+        "view_highlighted": "🎨 ДД түспен белгіленген",
+        "view_plain": "📝 Қарапайым мәтін",
+        "legend_crit": "Сыни",
+        "legend_high": "Жоғары",
+        "legend_med": "Орташа",
+        "legend_low": "Төмен",
+        "safe_tab_copy": "📋 1 басу арқылы көшіру",
+        "safe_tab_edit": "📝 Мәтінді қарау",
+        "safe_copy_hint": "Төмендегі блоктың оң жақ жоғарғы бұрышындағы көшіру белгісін басыңыз:",
+        "unmasked_tab_copy": "📋 1 басу арқылы көшіру",
+        "unmasked_tab_edit": "📝 Мәтінді қарау",
     },
     "en": {
         "operator_label": "👤 Operator (for InfoSec audit)",
@@ -263,9 +295,9 @@ TRANSLATIONS = {
         "paste_empty_warn": "Please enter text to analyze.",
         "ocr_used_info": "🔎 Scanned document detected: text extracted using local Tesseract OCR.",
         "ocr_missing_warning": "The uploaded file is a scan/image without a text layer and Tesseract OCR is not installed in this environment. Please run OCR first or upload DOCX/TXT.",
-        "metric_crit": "🔴 Critical Risk (IIN/Passport)",
+        "metric_crit": "🔴 Critical Risk (IIN/Passport/Card)",
         "metric_high": "🟠 High Risk (Full Name/Conf.)",
-        "metric_med": "🟡 Medium Risk (Phone/Email/Address/IBAN)",
+        "metric_med": "🟡 Medium Risk (Phone/Email/Address/IBAN/Plate)",
         "metric_low": "🟢 Low Risk (BIN/Organizations/Cities)",
         "orig_subheader": "📄 Original Document Text",
         "orig_text_label": "Original content",
@@ -319,6 +351,22 @@ TRANSLATIONS = {
         "log_col_masked": "Masked",
         "log_col_crit_unmasked": "Crit. unmasked",
         "log_col_high_unmasked": "High unmasked",
+        "demo_bar_label": "⚡ Quick start — load a sample contract for testing:",
+        "btn_demo_ru": "🇷🇺 Demo Contract (RU)",
+        "btn_demo_kz": "🇰🇿 Demo Contract (KZ)",
+        "btn_demo_en": "🇬🇧 AIFC Contract (EN)",
+        "demo_loaded": "Sample contract loaded! Entities detected: {count}",
+        "view_highlighted": "🎨 Highlighted PII",
+        "view_plain": "📝 Plain Text",
+        "legend_crit": "Critical",
+        "legend_high": "High",
+        "legend_med": "Medium",
+        "legend_low": "Low",
+        "safe_tab_copy": "📋 Copy in 1 click",
+        "safe_tab_edit": "📝 Text view",
+        "safe_copy_hint": "Click the copy icon in the top-right corner of the block below:",
+        "unmasked_tab_copy": "📋 Copy in 1 click",
+        "unmasked_tab_edit": "📝 Text view",
     },
 }
 
@@ -355,6 +403,14 @@ LEGAL_BASES_I18N = {
         "IBAN": {
             "ground": "«Қазақстан Республикасындағы банктер және банк қызметі туралы» ҚР Заңының 50-бабы: банктік құпия және шот деректемелері.",
             "recommendation": "Шот нөмірін жасыру ұсынылады.",
+        },
+        "CARD": {
+            "ground": "«Қазақстан Республикасындағы банктер және банк қызметі туралы» ҚР Заңының 50-бабы, «Дербес деректер туралы» ҚР Заңының 11-бабы: банк картасының деректемелері.",
+            "recommendation": "Міндетті түрде иесіздендіру қажет! Қаржылық алаяқтықтың жоғары тәуекелі.",
+        },
+        "CAR_PLATE": {
+            "ground": "«Дербес деректер туралы» ҚР Заңының 11-бабы, ҚР Конституциясының 21-бабы: көлік құралының мемлекеттік нөмірі (иесінің жанама сәйкестендіргіші).",
+            "recommendation": "Көліктің тіркеу нөмірін жасыру ұсынылады.",
         },
         "ADDRESS": {
             "ground": "«Дербес деректер туралы» ҚР Заңының 11-бабы, ҚР Конституциясының 21-бабы: тұрғылықты/тіркелген жері туралы мәліметтер (жеке өмір құпиясы).",
@@ -402,6 +458,14 @@ LEGAL_BASES_I18N = {
             "ground": "Art. 50 RK Law on Banks and Banking Activities: banking secrecy and financial account details.",
             "recommendation": "Recommended to hide account number.",
         },
+        "CARD": {
+            "ground": "Art. 50 RK Law on Banks and Banking Activities, Art. 11 RK Personal Data Law: payment card details.",
+            "recommendation": "Must depersonalize! High financial fraud risk.",
+        },
+        "CAR_PLATE": {
+            "ground": "Art. 11 RK Personal Data Law, Art. 21 Constitution of the RK: vehicle license plate (indirect identifier of the owner).",
+            "recommendation": "Recommended to hide the vehicle registration number.",
+        },
         "ADDRESS": {
             "ground": "Art. 11 RK Personal Data Law, Art. 21 Constitution of the RK: residential/registration address (private life secrecy).",
             "recommendation": "Recommended to hide exact street, building, and apartment details.",
@@ -445,3 +509,36 @@ def get_localized_legal(
     if entry:
         return entry["ground"], entry["recommendation"]
     return fallback_ground, fallback_rec
+
+
+DEMO_CONTRACTS = {
+    "ru": (
+        "ДОГОВОР ПЕРЕВОЗКИ ГРУЗОВ № 124/2026\n"
+        "г. Алматы\n\n"
+        "ТОО «ТрансЛогистик KZ» (БИН 050140000011), в лице директора Сыгаева А.А., именуемое в дальнейшем «Исполнитель», "
+        "и Заказчик Иманалиев Касым Муратович, ИИН 950101350121, удостоверение личности № 045678912, "
+        "проживающий по адресу: г. Алматы, ул. Абая, д. 10, кв. 5, тел.: +7 777 123 45 67, email: k.imanaliev@mail.kz, "
+        "заключили настоящий Договор о нижеследующем:\n\n"
+        "1. Водитель Ахметов Серик Талгатович на транспортном средстве с госномером 777 KZ 02 обязуется доставить груз в срок.\n"
+        "2. Оплата производится Заказчиком Иманалиеву Касыму по реквизитам: IBAN KZ86 125K ZT50 0410 0100 или карта 4400 4301 1234 5670.\n"
+        "3. Претензии направляются по контактам представителя Иманалиева К.М. в течение 5 рабочих дней."
+    ),
+    "kk": (
+        "ҚЫЗМЕТ КӨРСЕТУ ШАРТЫ № 45/2026\n"
+        "Алматы қаласы\n\n"
+        "Тапсырыс беруші Еркин Бексұлтан Нурланұлы, ЖСН 950101350121, жеке куәлік № 045678912, "
+        "мекенжайы: Абай даңғылы, 10 үй, 5 пәтер, тел.: +7 701 555 22 11, e-mail: b.yerkin@corp.kz "
+        "және Орындаушы «KazDigital» ЖШС, БСН 050140000011, төмендегілер туралы шарт жасасты:\n\n"
+        "1. Жүргізуші Әлібеков Арман Маратұлы 123 ABC 01 мемлекеттік нөмірлі автокөлікпен жеткізуді қамтамасыз етеді.\n"
+        "2. Төлем шоты: IBAN KZ86 125K ZT50 0410 0100 немесе банк картасы 4400 4301 1234 5670."
+    ),
+    "en": (
+        "AIFC SERVICE AGREEMENT No. 2026-AIFC-09\n"
+        "Astana, Republic of Kazakhstan\n\n"
+        "This Agreement is entered into between Client John Smith, IIN 950101350121, Passport No. N9876543, "
+        "residing at g. Astana, pr. Mangilik El, d. 55, phone: +7 707 987 65 43, email: j.smith@aifc-legal.kz, "
+        "and Contractor: Mr. Alexey Petrov representing FinTech Solutions LLP (BIN 050140000011).\n\n"
+        "1. Corporate vehicle plate 555 ABC 01 is assigned for courier delivery.\n"
+        "2. Settlement account: IBAN KZ86 125K ZT50 0410 0100, corporate card 4400 4301 1234 5670."
+    ),
+}

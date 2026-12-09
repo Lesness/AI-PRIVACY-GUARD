@@ -1,8 +1,11 @@
 import unittest
 
 from backend.audit import build_audit_report
+from backend.ml_core.analyzer import PrivacyAnalyzer
 from backend.ml_core.legal_bases import LEGAL_BASES
+from frontend.app import render_highlighted_html
 from frontend.i18n import (
+    DEMO_CONTRACTS,
     LANGUAGES,
     LEGAL_BASES_I18N,
     RISK_LABELS,
@@ -66,6 +69,32 @@ class TestI18n(unittest.TestCase):
     def test_helper_t_formatting(self):
         self.assertIn("5", t("kk", "upload_success", count=5))
         self.assertIn("5", t("en", "upload_success", count=5))
+
+    def test_demo_contracts_detect_expected_entities(self):
+        analyzer = PrivacyAnalyzer()
+        for lang in LANGUAGES:
+            self.assertIn(lang, DEMO_CONTRACTS)
+            entities = analyzer.analyze(DEMO_CONTRACTS[lang])
+            types = {e["type"] for e in entities}
+            self.assertTrue({"IIN", "BIN", "FIO", "CARD", "CAR_PLATE", "IBAN"}.issubset(types), f"Missing types in {lang}: {types}")
+
+    def test_render_highlighted_html_escapes_xss_and_marks_entities(self):
+        raw = "<script>alert(1)</script> ИИН 950101350121"
+        entities = [
+            {
+                "value": "950101350121",
+                "type": "IIN",
+                "start": raw.index("950101350121"),
+                "end": len(raw),
+                "risk_level": "Критичный",
+                "action": "mask",
+            }
+        ]
+        rendered = render_highlighted_html(raw, entities, "ru")
+        self.assertNotIn("<script>", rendered)
+        self.assertIn("&lt;script&gt;", rendered)
+        self.assertIn("<mark ", rendered)
+        self.assertIn("950101350121", rendered)
 
 
 if __name__ == "__main__":

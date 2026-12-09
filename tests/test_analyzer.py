@@ -73,6 +73,33 @@ class TestPrivacyAnalyzer(unittest.TestCase):
         surnames = {e.get("lemma_surname") for e in fios}
         self.assertEqual(surnames, {"иманалиев"})
 
+    def test_bank_card_luhn_and_kz_car_plate(self):
+        text = (
+            "Оплата картой 4400 4301 1234 5670, неверный номер 4400 4301 1234 5679. "
+            "Автомобиль 777 KZ 02 и 123 ABC 01, счет IBAN KZ86 125K ZT50 0410 0100."
+        )
+        entities = self.analyzer.analyze(text)
+        cards = [e["value"] for e in entities if e["type"] == "CARD"]
+        plates = [e["value"] for e in entities if e["type"] == "CAR_PLATE"]
+        ibans = [e["value"] for e in entities if e["type"] == "IBAN"]
+
+        self.assertEqual(cards, ["4400 4301 1234 5670"])
+        self.assertEqual(plates, ["777 KZ 02", "123 ABC 01"])
+        self.assertEqual(ibans, ["KZ86 125K ZT50 0410 0100"])
+
+    def test_english_aifc_contract_detection(self):
+        text = "Agreement between Client John Smith (Passport No. N9876543) and Contractor: Mr. Alexey Petrov."
+        entities = self.analyzer.analyze(text)
+        fios = [e for e in entities if e["type"] == "FIO"]
+        docs = [e["value"] for e in entities if e["type"] == "DOC"]
+
+        self.assertIn("N9876543", docs)
+        fio_by_val = {e["value"]: e for e in fios}
+        self.assertIn("John Smith", fio_by_val)
+        self.assertEqual(fio_by_val["John Smith"]["context_role"], "Заказчик")
+        self.assertIn("Alexey Petrov", fio_by_val)
+        self.assertEqual(fio_by_val["Alexey Petrov"]["context_role"], "Исполнитель")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -12,6 +12,8 @@ class PrivacyMasker:
         "ADDRESS": "Адрес",
         "DOC": "Документ",
         "IBAN": "IBAN",
+        "CARD": "Карта",
+        "CAR_PLATE": "Госномер",
         "LOCATION": "Локация",
         "ORGANIZATION": "Организация",
         "CUSTOM": "Конфиденциально",

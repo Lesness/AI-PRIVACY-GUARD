@@ -75,15 +75,19 @@ class PrivacyAnalyzer:
         self.patterns = {
             # ИИН/БИН РК (12 цифр) или ПИН КР (14 цифр) — фильтруется через _classify_id_number
             "ID_NUM": re.compile(r'\b(?:\d{12}|\d{14})\b'),
+            # Банковские карты (16 цифр с проверкой по алгоритму Луна)
+            "CARD": re.compile(r'\b(?:\d{4}[ \t\-]?){3}\d{4}\b'),
+            # Госномера авто РК (например: 123 ABC 02, 777 KZ 01)
+            "CAR_PLATE": re.compile(r'\b\d{3}[ \t]?[A-Z]{2,3}[ \t]?(?:0[1-9]|1[0-9]|20)\b'),
             # Номера телефонов (международные форматы +7, +996, 8 и др.)
             "PHONE": re.compile(r'(?:\+\d{1,3}[\s\-\(]*\d{2,4}[\s\-\)]*[\s\-]?\d{2,4}[\s\-]?\d{2,4}(?:[\s\-]?\d{2,4})?|\b8[\s\-\(]?\d{3}[\s\-\)]?[\s\-]?\d{3}[\s\-]?\d{2}[\s\-]?\d{2}\b)'),
             # Email
             "EMAIL": re.compile(r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}'),
             # IBAN (KZ... с пробелами или без, ровно 20 значащих символов)
             "IBAN": re.compile(r'\b[A-Z]{2}\d{2}(?:[^\S\r\n]?[A-Z0-9]){16}\b'),
-            # Номера документов и паспортов (обязателен контекст документа!)
+            # Номера документов и паспортов (RU/KZ/EN, обязателен контекст документа!)
             "DOC": re.compile(
-                r'(?:удостоверени[а-яё\s]*|у/л|паспорт[а-яё\s]*|жеке\s+куәлі[а-яәіңғүұқө\s]*|төлқұжат[а-яәіңғүұқө\s]*)(?:№\s*|:\s*|\s+№\s*|\s+)([A-Za-z0-9]{6,12})\b',
+                r'(?:удостоверени[а-яё\s]*|у/л|паспорт[а-яё\s]*|жеке\s+куәлі[а-яәіңғүұқө\s]*|төлқұжат[а-яәіңғүұқө\s]*|\bpassport\s*(?:no\.?|number|#|:)?|\bid\s*(?:no\.?|number|#|:))(?:№\s*|:\s*|\s+№\s*|\s+)([A-Za-z0-9]{6,12})\b',
                 re.IGNORECASE,
             ),
             # ФИО с инициалами: Фамилия И.О.
@@ -93,6 +97,10 @@ class PrivacyAnalyzer:
             # Полные казахские ФИО с окончаниями -ұлы / -қызы / -тегі
             "FIO_KZ": re.compile(
                 r'\b[А-ЯЁӘІҢҒҮҰҚӨ][а-яёәіңғүұқө]+(?:[^\S\r\n]+[А-ЯЁӘІҢҒҮҰҚӨ][а-яёәіңғүұқө]+)?[^\S\r\n]+[А-ЯЁӘІҢҒҮҰҚӨ][а-яёәіңғүұқө]+(?:ұлы|қызы|тегі|улы|кызы|теги)\b'
+            ),
+            # Английские ФИО в контексте контрактов (AIFC / МФЦА)
+            "FIO_EN": re.compile(
+                r'\b(?:Mr\.|Mrs\.|Ms\.|Dr\.|Client|Customer|Contractor|Director|Driver|Applicant|Citizen|Representative|Plaintiff|Defendant)[:, \t]+([A-Z][a-z]{1,20}(?:[ \t]+[A-Z][a-z]{1,20}){1,2})\b'
             ),
             # Полные адреса и фрагменты улиц (RU + KZ)
             "ADDRESS": re.compile(rf'\b{addr_chunk}(?=\s|,|;|\.|$)', re.IGNORECASE),
@@ -139,9 +147,32 @@ class PrivacyAnalyzer:
         parts = [p for p in re.split(r'[\s\.]+', val) if p]
         if not parts:
             return "", ""
+        # Для латинских имён (John Smith) фамилия — последнее слово
+        alpha_chars = [ch for ch in val if ch.isalpha()]
+        if alpha_chars and all(ord(ch) < 128 for ch in alpha_chars) and len(parts) >= 2:
+            surname = parts[-1].lower()
+            initials = "".join(p[0].lower() for p in parts[:-1] if p)
+            return surname, initials
         surname = self.lemmatize_word(parts[0])
         initials = "".join(p[0].lower() for p in parts[1:3] if p)
         return surname, initials
+
+    @staticmethod
+    def _is_valid_luhn(digits: str) -> bool:
+        """Проверяет 16-значный номер банковской карты по алгоритму Луна."""
+        if len(digits) != 16 or not digits.isdigit():
+            return False
+        if digits[0] not in ("2", "3", "4", "5", "6") or len(set(digits)) == 1:
+            return False
+        total = 0
+        for idx, ch in enumerate(reversed(digits)):
+            n = int(ch)
+            if idx % 2 == 1:
+                n *= 2
+                if n > 9:
+                    n -= 9
+            total += n
+        return total % 10 == 0
 
     @staticmethod
     def _is_valid_rk_checksum(digits: str) -> bool:
@@ -199,21 +230,21 @@ class PrivacyAnalyzer:
         return None
 
     def _determine_contextual_role(self, text: str, start: int) -> str:
-        """Определяет юридическую роль лица по предшествующему тексту (RU + KZ)."""
+        """Определяет юридическую роль лица по предшествующему тексту (RU + KZ + EN)."""
         prefix = text[max(0, start - 60):start].lower()
         roles = [
-            (("водитель", "жүргізуші"), "Водитель"),
-            (("заказчик", "тапсырыс беруші"), "Заказчик"),
-            (("исполнитель", "орындаушы"), "Исполнитель"),
-            (("перевозчик", "тасымалдаушы"), "Перевозчик"),
-            (("грузоотправител", "жүк жөнелтуші"), "Грузоотправитель"),
-            (("грузополучател", "жүк алушы"), "Грузополучатель"),
-            (("представител", "өкіл"), "Представитель"),
-            (("истец", "истц", "талапкер"), "Истец"),
-            (("ответчик", "жауапкер"), "Ответчик"),
-            (("должник", "борышкер"), "Должник"),
-            (("кредитор", "несие беруші"), "Кредитор"),
-            (("заявител", "өтініш беруші", "арыз беруші"), "Заявитель"),
+            (("водитель", "жүргізуші", "driver"), "Водитель"),
+            (("заказчик", "тапсырыс беруші", "client", "customer"), "Заказчик"),
+            (("исполнитель", "орындаушы", "contractor", "supplier", "executor"), "Исполнитель"),
+            (("перевозчик", "тасымалдаушы", "carrier"), "Перевозчик"),
+            (("грузоотправител", "жүк жөнелтуші", "shipper", "consignor"), "Грузоотправитель"),
+            (("грузополучател", "жүк алушы", "consignee"), "Грузополучатель"),
+            (("представител", "өкіл", "representative", "director"), "Представитель"),
+            (("истец", "истц", "талапкер", "plaintiff", "claimant"), "Истец"),
+            (("ответчик", "жауапкер", "defendant", "respondent"), "Ответчик"),
+            (("должник", "борышкер", "debtor"), "Должник"),
+            (("кредитор", "несие беруші", "creditor"), "Кредитор"),
+            (("заявител", "өтініш беруші", "арыз беруші", "applicant"), "Заявитель"),
         ]
         for keywords, role_name in roles:
             if any(kw in prefix for kw in keywords):
@@ -251,7 +282,7 @@ class PrivacyAnalyzer:
         # 1. Поиск по строгим и валидируемым регулярным выражениям
         for raw_label, pattern in self.patterns.items():
             for match in pattern.finditer(text):
-                if match.lastindex and raw_label == "DOC":
+                if match.lastindex and raw_label in ("DOC", "FIO_EN"):
                     start = match.start(1)
                     end = match.end(1)
                     val = match.group(1)
@@ -260,7 +291,7 @@ class PrivacyAnalyzer:
                     end = match.end()
                     val = match.group()
 
-                label = "FIO" if raw_label in ("FIO_REV", "FIO_KZ") else raw_label
+                label = "FIO" if raw_label in ("FIO_REV", "FIO_KZ", "FIO_EN") else raw_label
                 val_clean = val.strip().lower()
 
                 if label == "ID_NUM":
@@ -269,6 +300,10 @@ class PrivacyAnalyzer:
                     if not classified:
                         continue
                     label = classified
+                elif label == "CARD":
+                    digits_only = re.sub(r'\D', '', val)
+                    if not self._is_valid_luhn(digits_only):
+                        continue
                 elif label == "DOC":
                     # Номер документа должен содержать хотя бы одну цифру
                     if not any(ch.isdigit() for ch in val):
@@ -343,8 +378,9 @@ class PrivacyAnalyzer:
 
         # 4. Приоритетное разрешение пересечений и слияние адресов
         priority = {
-            "IIN": 6, "BIN": 6, "DOC": 6, "PHONE": 6, "EMAIL": 6, "IBAN": 6,
-            "FIO": 5, "ADDRESS": 4, "LOCATION": 2, "ORGANIZATION": 1,
+            "IBAN": 7, "CARD": 7,
+            "IIN": 6, "BIN": 6, "DOC": 6, "PHONE": 6, "EMAIL": 6,
+            "FIO": 5, "CAR_PLATE": 5, "ADDRESS": 4, "LOCATION": 2, "ORGANIZATION": 1,
         }
 
         resolved = []

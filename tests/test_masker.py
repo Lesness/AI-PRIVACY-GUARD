@@ -60,6 +60,15 @@ class TestPrivacyMasker(unittest.TestCase):
         res = self.masker.unmask_text("Стороны: [ФИО_1] и [ФИО_10] и [ФИО_11].", mapping)
         self.assertEqual(res, "Стороны: Персона_1 и Персона_10 и Персона_11.")
 
+    def test_card_and_car_plate_russian_labels(self):
+        text = "Карта 4400 4301 1234 5670, авто 777 KZ 02."
+        entities = self.analyzer.analyze(text)
+        masked, mapping = self.masker.mask_text_with_mapping(text, entities)
+        self.assertIn("[Карта_1]", masked)
+        self.assertIn("[Госномер_1]", masked)
+        self.assertEqual(mapping["[Карта_1]"], "4400 4301 1234 5670")
+        self.assertEqual(mapping["[Госномер_1]"], "777 KZ 02")
+
 
 if __name__ == "__main__":
     unittest.main()
