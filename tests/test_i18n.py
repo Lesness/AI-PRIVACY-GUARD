@@ -1,4 +1,7 @@
+import os
 import unittest
+
+from PIL import Image
 
 from backend.audit import build_audit_report
 from backend.ml_core.analyzer import PrivacyAnalyzer
@@ -95,6 +98,17 @@ class TestI18n(unittest.TestCase):
         self.assertIn("&lt;script&gt;", rendered)
         self.assertIn("<mark ", rendered)
         self.assertIn("950101350121", rendered)
+
+    def test_tutorial_screenshots_exist_and_valid(self):
+        assets_dir = os.path.abspath(
+            os.path.join(os.path.dirname(__file__), "..", "frontend", "assets", "tutorial")
+        )
+        for name in ("step1_upload.png", "step2_pdl.png", "step3_masked.png", "step4_unmask.png"):
+            path = os.path.join(assets_dir, name)
+            self.assertTrue(os.path.isfile(path), f"Missing tutorial screenshot: {path}")
+            with Image.open(path) as img:
+                self.assertGreater(img.width, 800)
+                self.assertGreater(img.height, 400)
 
 
 if __name__ == "__main__":

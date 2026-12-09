@@ -102,6 +102,10 @@ class PrivacyAnalyzer:
             "FIO_EN": re.compile(
                 r'\b(?:Mr\.|Mrs\.|Ms\.|Dr\.|Client|Customer|Contractor|Director|Driver|Applicant|Citizen|Representative|Plaintiff|Defendant)[:, \t]+([A-Z][a-z]{1,20}(?:[ \t]+[A-Z][a-z]{1,20}){1,2})\b'
             ),
+            # Контекстные русские ФИО после юридической роли (устойчиво к падежам на коротких фразах)
+            "FIO_ROLE_CYR": re.compile(
+                r'\b(?:Заказчик(?:а|у|ом|е)?|Исполнител(?:я|ю|ем|е)?|Водител(?:я|ю|ем|е)?|Перевозчик(?:а|у|ом|е)?|Представител(?:я|ю|ем|е)?|Истец|Истц(?:а|у|ом|е)?|Ответчик(?:а|у|ом|е)?|Должник(?:а|у|ом|е)?|Кредитор(?:а|у|ом|е)?|Заявител(?:я|ю|ем|е)?|гражданин(?:а|у|ом|е)?|гр\.?)[:, \t]+([А-ЯЁӘІҢҒҮҰҚӨ][а-яёәіңғүұқө]{2,}(?:[^\S\r\n]+[А-ЯЁӘІҢҒҮҰҚӨ][а-яёәіңғүұқө]{2,}){1,2})\b'
+            ),
             # Полные адреса и фрагменты улиц (RU + KZ)
             "ADDRESS": re.compile(rf'\b{addr_chunk}(?=\s|,|;|\.|$)', re.IGNORECASE),
         }
@@ -282,7 +286,7 @@ class PrivacyAnalyzer:
         # 1. Поиск по строгим и валидируемым регулярным выражениям
         for raw_label, pattern in self.patterns.items():
             for match in pattern.finditer(text):
-                if match.lastindex and raw_label in ("DOC", "FIO_EN"):
+                if match.lastindex and raw_label in ("DOC", "FIO_EN", "FIO_ROLE_CYR"):
                     start = match.start(1)
                     end = match.end(1)
                     val = match.group(1)
@@ -291,7 +295,7 @@ class PrivacyAnalyzer:
                     end = match.end()
                     val = match.group()
 
-                label = "FIO" if raw_label in ("FIO_REV", "FIO_KZ", "FIO_EN") else raw_label
+                label = "FIO" if raw_label in ("FIO_REV", "FIO_KZ", "FIO_EN", "FIO_ROLE_CYR") else raw_label
                 val_clean = val.strip().lower()
 
                 if label == "ID_NUM":
@@ -370,6 +374,27 @@ class PrivacyAnalyzer:
                     or org_clean in self.excluded_locations
                     or len(raw_span_text) <= 2
                 ):
+                    continue
+                org_words = raw_span_text.split()
+                org_markers = (
+                    "«", "»", "\"", "тоо", "ооо", "оао", "зао", "пао", "ао", "ип",
+                    "жшс", "llp", "ltd", "inc", "corp", "банк", "bank", "министерств",
+                    "акимат", "департамент", "комитет", "университет", "компания", "solutions",
+                )
+                has_org_marker = any(m in org_clean for m in org_markers)
+                if org_words and org_words[0].lower() in self.excluded_names and not has_org_marker:
+                    # Например: «Заказчиком Иманалиеву Касыму» — отрезаем роль и проверяем как ФИО
+                    tail_words = [w for w in org_words if w.lower() not in self.excluded_names]
+                    if (
+                        len(tail_words) >= 2
+                        and all(len(w) > 1 and w[0].isupper() for w in tail_words)
+                        and not any(w.lower() in self.excluded_locations for w in tail_words)
+                    ):
+                        tail_str = " ".join(tail_words)
+                        rel = raw_span_text.find(tail_words[0])
+                        t_start = span.start + max(0, rel)
+                        t_end = t_start + len(tail_str)
+                        raw_entities.append(self._make_entity(tail_str, "FIO", t_start, t_end, text))
                     continue
                 raw_entities.append(self._make_entity(raw_span_text, "ORGANIZATION", span.start, span.stop, text))
 

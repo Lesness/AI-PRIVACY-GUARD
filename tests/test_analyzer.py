@@ -100,6 +100,14 @@ class TestPrivacyAnalyzer(unittest.TestCase):
         self.assertIn("Alexey Petrov", fio_by_val)
         self.assertEqual(fio_by_val["Alexey Petrov"]["context_role"], "Исполнитель")
 
+    def test_role_prefixed_org_misclassification_recovered_as_fio(self):
+        text = "Оплата производится Заказчиком Иманалиеву Касыму по реквизитам."
+        entities = self.analyzer.analyze(text)
+        orgs = [e for e in entities if e["type"] == "ORGANIZATION"]
+        fios = [e for e in entities if e["type"] == "FIO"]
+        self.assertEqual(orgs, [])
+        self.assertTrue(any("Иманалиеву Касыму" in e["value"] for e in fios))
+
 
 if __name__ == "__main__":
     unittest.main()

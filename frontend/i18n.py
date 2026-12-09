@@ -145,6 +145,45 @@ TRANSLATIONS = {
         "safe_copy_hint": "Нажмите иконку копирования в правом верхнем углу блока ниже:",
         "unmasked_tab_copy": "📋 Копировать в 1 клик",
         "unmasked_tab_edit": "📝 Просмотр текста",
+        "main_tab_workspace": "🛡️ Рабочая область",
+        "main_tab_tutorial": "📖 Инструкция (Туториал)",
+        "tut_title": "📖 Как пользоваться LawLight — AI Privacy Guard",
+        "tut_intro": "Пошаговое руководство по безопасному обезличиванию договоров и документов перед отправкой в ChatGPT, Claude и другие внешние ИИ в соответствии с законодательством Республики Казахстан.",
+        "tut_s1_title": "Шаг 1. Выберите язык и загрузите документ",
+        "tut_s1_body": (
+            "1. В боковой панели выберите язык интерфейса (**Русский / Қазақша / English**) и при необходимости укажите имя оператора для аудита ИБ.\n"
+            "2. Нажмите одну из кнопок **быстрого старта (Демо-договор RU / KZ / EN)**, чтобы сразу проверить сервис, **либо** загрузите свой файл (`.pdf`, `.docx`, `.txt`, скан/изображение `.png`/`.jpg`) или вставьте текст вручную.\n"
+            "3. Нажмите **«Извлечь текст и запустить Privacy-анализ»**."
+        ),
+        "tut_s1_caption": "Главный экран: выбор языка, правовая база РК, кнопки демо-договоров и загрузка документа",
+        "tut_s2_title": "Шаг 2. Проверьте подсветку ПД и Privacy Decision Layer",
+        "tut_s2_body": (
+            "1. Система автоматически найдёт 11 категорий данных (ФИО, ИИН/БИН с проверкой контрольного разряда, паспорта, карты по алгоритму Луна, госномера авто, IBAN, телефоны, email, адреса).\n"
+            "2. Слева текст отображается **с цветной подсветкой по уровню риска** (красный — критичный, оранжевый — высокий, жёлтый — средний, зелёный — низкий).\n"
+            "3. Справа в таблице **Privacy Decision Layer** вы можете переключить действие (`mask` — скрыть / `keep` — оставить) или раскрыть **«➕ Добавить сущность вручную»**, если нужно скрыть редкий фрагмент."
+        ),
+        "tut_s2_caption": "Анализ: счётчики рисков, цветная подсветка в тексте и таблица Privacy Decision Layer",
+        "tut_s3_title": "Шаг 3. Обезличьте документ и сохраните аудит-отчёт",
+        "tut_s3_body": (
+            "1. Нажмите **«🛡️ Сформировать безопасную версию (Обезличить)»** — данные заменятся на контекстные роли (`[Заказчик_1]`, `[Водитель_1]`, `[ИИН_1]`), чтобы ИИ сохранял смысл договора.\n"
+            "2. На вкладке **«📋 Копировать в 1 клик»** скопируйте безопасный текст и вставьте его в ChatGPT / Claude, либо скачайте `.txt` / обезличенный `.docx` (таблицы реквизитов сохраняются!).\n"
+            "3. Справа сформируется честный **Privacy Audit Report** — его можно скачать в `.md` или `.json` для службы информационной безопасности."
+        ),
+        "tut_s3_caption": "Результат: безопасный текст для ИИ, скачивание .txt/.docx и отчёт Privacy Audit Report",
+        "tut_s4_title": "Шаг 4. Восстановите реальные данные в ответе ИИ (Обратное демаскирование)",
+        "tut_s4_body": (
+            "1. Когда ChatGPT или Claude вернёт юридический разбор или правки с токенами вида `[Заказчик_1]`, `[ИИН_1]`, вставьте этот ответ в блок **«🔄 Обратное демаскирование»**.\n"
+            "2. Нажмите **«🔓 Восстановить реальные данные»** — сервис локально в вашем браузере подставит настоящие имена, ИИН, карты и номера обратно.\n"
+            "3. Готовый документ можно скопировать в 1 клик или скачать в `.txt`."
+        ),
+        "tut_s4_caption": "Обратное демаскирование: восстановление реальных ФИО и реквизитов из ответа внешнего ИИ",
+        "tut_tips_title": "💡 Полезные советы и гарантии безопасности",
+        "tut_tips_body": (
+            "- **Zero-Trust локальная сессия:** таблица соответствий хранится только в оперативной памяти вашей текущей сессии браузера.\n"
+            "- **Чистый журнал аудита:** локальная история фиксирует лишь время, имя документа и счётчики (никакие реальные ФИО или ИИН в журнал не попадают).\n"
+            "- **Склонения ФИО связываются автоматически:** *Иманалиев Касым Муратович*, *Иманалиеву Касыму* и *Иманалиев К.М.* получат один общий токен, а разные люди *Иванов А.А.* и *Иванов Б.Б.* — разные.\n"
+            "- **БИН юрлица:** определяется отдельно от ИИН и по умолчанию имеет действие `keep`, так как является публичным реквизитом компании (ст. 16, 20 Цифрового кодекса РК)."
+        ),
     },
     "kk": {
         "operator_label": "👤 Оператор (АҚ есебі үшін)",
@@ -256,6 +295,45 @@ TRANSLATIONS = {
         "safe_copy_hint": "Төмендегі блоктың оң жақ жоғарғы бұрышындағы көшіру белгісін басыңыз:",
         "unmasked_tab_copy": "📋 1 басу арқылы көшіру",
         "unmasked_tab_edit": "📝 Мәтінді қарау",
+        "main_tab_workspace": "🛡️ Жұмыс аймағы",
+        "main_tab_tutorial": "📖 Нұсқаулық (Туториал)",
+        "tut_title": "📖 LawLight — AI Privacy Guard қолдану жөніндегі нұсқаулық",
+        "tut_intro": "Қазақстан Республикасының заңнамасына сәйкес ChatGPT, Claude және басқа сыртқы ЖИ-ге жібермес бұрын шарттар мен құжаттарды қауіпсіз иесіздендіру бойынша қадамдық нұсқаулық.",
+        "tut_s1_title": "1-қадам. Тілді таңдап, құжатты жүктеңіз",
+        "tut_s1_body": (
+            "1. Бүйірлік панельде интерфейс тілін (**Русский / Қазақша / English**) таңдаңыз және қажет болса АҚ аудиті үшін оператор атын көрсетіңіз.\n"
+            "2. Сервисті бірден тексеру үшін **жылдам бастау (Демо-шарт RU / KZ / EN)** батырмаларының бірін басыңыз **немесе** өз файлыңызды (`.pdf`, `.docx`, `.txt`, скан `.png`/`.jpg`) жүктеңіз, я болмаса мәтінді қолмен қойыңыз.\n"
+            "3. **«Мәтінді шығару және Privacy-талдауды бастау»** батырмасын басыңыз."
+        ),
+        "tut_s1_caption": "Негізгі экран: тілді таңдау, ҚР құқықтық базасы, демо-шарттар және құжат жүктеу",
+        "tut_s2_title": "2-қадам. Түспен белгіленген ДД және Privacy Decision Layer кестесін тексеріңіз",
+        "tut_s2_body": (
+            "1. Жүйе деректердің 11 санатын (аты-жөні, бақылау разряды тексерілетін ЖСН/БСН, жеке куәлік, Луна алгоритмі бойынша банк картасы, авто нөмірлері, IBAN, телефон, email, мекенжай) автоматты түрде табады.\n"
+            "2. Сол жақта мәтін **тәуекел деңгейі бойынша түсті белгілеумен** көрсетіледі (қызыл — сыни, қызғылт сары — жоғары, сары — орташа, жасыл — төмен).\n"
+            "3. Оң жақтағы **Privacy Decision Layer** кестесінде әрекетті ауыстыра аласыз (`mask` — жасыру / `keep` — қалдыру) немесе сирек үзіндіні жасыру үшін **«➕ Нысанды қолмен қосу»** бөлімін қолданыңыз."
+        ),
+        "tut_s2_caption": "Талдау: тәуекел есептегіштері, мәтіндегі түсті белгілеу және Privacy Decision Layer кестесі",
+        "tut_s3_title": "3-қадам. Құжатты иесіздендіріп, аудит-есепті сақтаңыз",
+        "tut_s3_body": (
+            "1. **«🛡️ Қауіпсіз нұсқаны жасау (Иесіздендіру)»** батырмасын басыңыз — ЖИ шарт мағынасын жоғалтпауы үшін деректер контекстік рөлдерге (`[Заказчик_1]`, `[Водитель_1]`, `[ИИН_1]`) ауыстырылады.\n"
+            "2. **«📋 1 басу арқылы көшіру»** қойындысынан қауіпсіз мәтінді көшіріп ChatGPT / Claude-қа қойыңыз, немесе `.txt` / иесіздендірілген `.docx` жүктеп алыңыз (деректемелер кестесі сақталады!).\n"
+            "3. Оң жақта ақпараттық қауіпсіздік қызметі үшін шынайы **Privacy Audit Report** жасалады — оны `.md` немесе `.json` форматында жүктеуге болады."
+        ),
+        "tut_s3_caption": "Нәтиже: ЖИ-ге арналған қауіпсіз мәтін, .txt/.docx жүктеу және Privacy Audit Report есебі",
+        "tut_s4_title": "4-қадам. ЖИ жауабындағы нақты деректерді қалпына келтіріңіз (Кері қалпына келтіру)",
+        "tut_s4_body": (
+            "1. ChatGPT немесе Claude `[Заказчик_1]`, `[ИИН_1]` сияқты токендері бар заңды талдауды қайтарғанда, сол жауапты **«🔄 Кері қалпына келтіру»** блогына қойыңыз.\n"
+            "2. **«🔓 Нақты деректерді қалпына келтіру»** батырмасын басыңыз — сервис браузерде жергілікті түрде нақты есімдер мен ЖСН/карта деректерін орнына қояды.\n"
+            "3. Дайын құжатты 1 басумен көшіруге немесе `.txt` форматында жүктеуге болады."
+        ),
+        "tut_s4_caption": "Кері қалпына келтіру: сыртқы ЖИ жауабынан нақты деректерді қайта орнату",
+        "tut_tips_title": "💡 Пайдалы кеңестер және қауіпсіздік кепілдіктері",
+        "tut_tips_body": (
+            "- **Zero-Trust жергілікті сессия:** сәйкестік кестесі тек ағымдағы браузер сессиясының жедел жадында сақталады.\n"
+            "- **Таза аудит журналы:** жергілікті тарих тек уақытты, құжат атауын және санауыштарды тіркейді (нақты Аты-жөні немесе ЖСН сақталмайды).\n"
+            "- **Септік жалғаулары автоматты байланысады:** бір адамның түрлі септіктегі атаулары ортақ бір токен алады, ал әртүрлі аттас тұлғалар (`Иванов А.А.` және `Иванов Б.Б.`) бөлек токенделеді.\n"
+            "- **Заңды тұлғаның БСН-і:** ЖСН-нен бөлек анықталады және ашық компания деректемесі болғандықтан әдепкі бойынша `keep` күйінде қалады (ҚР Цифрлық кодексі 16, 20-б.)."
+        ),
     },
     "en": {
         "operator_label": "👤 Operator (for InfoSec audit)",
@@ -367,6 +445,45 @@ TRANSLATIONS = {
         "safe_copy_hint": "Click the copy icon in the top-right corner of the block below:",
         "unmasked_tab_copy": "📋 Copy in 1 click",
         "unmasked_tab_edit": "📝 Text view",
+        "main_tab_workspace": "🛡️ Workspace",
+        "main_tab_tutorial": "📖 User Guide (Tutorial)",
+        "tut_title": "📖 How to Use LawLight — AI Privacy Guard",
+        "tut_intro": "A step-by-step guide to safely depersonalizing contracts and legal documents before sending them to ChatGPT, Claude, or other external AI services under Republic of Kazakhstan legislation.",
+        "tut_s1_title": "Step 1. Select Language and Load a Document",
+        "tut_s1_body": (
+            "1. In the sidebar, choose your UI language (**Русский / Қазақша / English**) and optionally enter the operator name for InfoSec audit logs.\n"
+            "2. Click any **Quick Start button (Demo Contract RU / KZ / EN)** to test immediately, **or** upload your file (`.pdf`, `.docx`, `.txt`, scanned `.png`/`.jpg`) or paste raw text directly.\n"
+            "3. Click **\"Extract text & run Privacy Analysis\"**."
+        ),
+        "tut_s1_caption": "Main workspace: language switcher, RK legal basis sidebar, quick demo buttons, and document upload",
+        "tut_s2_title": "Step 2. Review PII Highlights & Privacy Decision Layer",
+        "tut_s2_body": (
+            "1. The engine detects 11 data categories (names, IIN/BIN with checksum validation, IDs/passports, Luhn-validated payment cards, RK license plates, IBANs, phones, emails, addresses).\n"
+            "2. On the left, your document is shown **with color-coded risk highlights** (red = critical, orange = high, yellow = medium, green = low).\n"
+            "3. On the right in **Privacy Decision Layer**, toggle each entity (`mask` vs `keep`) or expand **\"➕ Add entity manually\"** to hide any domain-specific secret."
+        ),
+        "tut_s2_caption": "Analysis view: risk metrics, color-highlighted document text, and Privacy Decision Layer table",
+        "tut_s3_title": "Step 3. Depersonalize and Export the Audit Report",
+        "tut_s3_body": (
+            "1. Click **\"🛡️ Generate Safe Version (Depersonalize)\"** — sensitive items become contextual roles (`[Заказчик_1]`, `[Водитель_1]`, `[ИИН_1]`) so the LLM preserves legal logic.\n"
+            "2. Use the **\"📋 Copy in 1 click\"** tab to copy the safe prompt into ChatGPT/Claude, or download `.txt` / masked `.docx` (tables and formatting preserved!).\n"
+            "3. Review the honest **Privacy Audit Report** on the right and download it as `.md` or `.json` for compliance."
+        ),
+        "tut_s3_caption": "Output view: safe text with 1-click copy, .txt/.docx download, and Privacy Audit Report",
+        "tut_s4_title": "Step 4. Restore Real Data in the AI Response (Reverse Unmasking)",
+        "tut_s4_body": (
+            "1. When ChatGPT or Claude returns legal analysis or edits containing tokens like `[Заказчик_1]` or `[ИИН_1]`, paste the reply into **\"🔄 Reverse Unmasking\"**.\n"
+            "2. Click **\"🔓 Restore original data\"** — real names, IINs, and account details are restored locally in your browser.\n"
+            "3. Copy the restored answer in 1 click or download it as `.txt`."
+        ),
+        "tut_s4_caption": "Reverse unmasking: restoring original names and identifiers from the external AI reply",
+        "tut_tips_title": "💡 Key Tips & Privacy Guarantees",
+        "tut_tips_body": (
+            "- **Zero-Trust local session:** the token-to-original mapping table exists solely in your active browser session memory.\n"
+            "- **PII-free audit log:** local audit history records only timestamps, document names, and aggregate counts — never raw personal data.\n"
+            "- **Smart name coreference:** declined Russian/Kazakh forms of the same person map to one token, while distinct individuals (`Иванов А.А.` vs `Иванов Б.Б.`) stay separate.\n"
+            "- **Corporate BIN separation:** business BINs are distinguished mathematically from personal IINs and default to `keep` as public registry data (Arts. 16 & 20 RK Digital Code)."
+        ),
     },
 }
 
