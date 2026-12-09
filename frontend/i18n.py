@@ -41,7 +41,7 @@ TRANSLATIONS = {
         "sidebar_intro": "**AI Privacy Guard** — локальный privacy-слой между пользователем и генеративным ИИ (ChatGPT, Claude и др.).",
         "sidebar_legal_md": """### ⚖️ Правовое соответствие (Законодательство РК):
 - **ст. 21 Конституции РК** — тайна личной жизни, переписки и телефонных переговоров.
-- **ст. 114 Гражданского кодекса РК** — охрана тайны личной жизни.
+- **ст. 144 Гражданского кодекса РК** — охрана тайны личной жизни.
 - **Цифровой кодекс РК** (ст. 4, 5, 16, 20, 21, 41, 43):
   - *ст. 21* — защита идентификационных записей как нематериальных благ
   - *ст. 41* — право на удаление, анонимизацию и ограничение обработки
@@ -191,7 +191,7 @@ TRANSLATIONS = {
         "sidebar_intro": "**AI Privacy Guard** — пайдаланушы мен генеративті ЖИ (ChatGPT, Claude және т.б.) арасындағы жергілікті privacy-қабат.",
         "sidebar_legal_md": """### ⚖️ Құқықтық сәйкестік (ҚР Заңнамасы):
 - **ҚР Конституциясының 21-бабы** — жеке өмірге қол сұғылмаушылық, хат жазысу мен телефон сөйлесулерінің құпиясы.
-- **ҚР Азаматтық кодексінің 114-бабы** — жеке өмір құпиясын қорғау.
+- **ҚР Азаматтық кодексінің 144-бабы** — жеке өмір құпиясын қорғау.
 - **ҚР Цифрлық кодексі** (4, 5, 16, 20, 21, 41, 43-баптар):
   - *21-бап* — сәйкестендіру цифрлық жазбаларын материалдық емес игілік ретінде қорғау
   - *41-бап* — өшіру, иесіздендіру және өңдеуді шектеу құқығы
@@ -341,7 +341,7 @@ TRANSLATIONS = {
         "sidebar_intro": "**AI Privacy Guard** — a local privacy layer between the user and generative AI (ChatGPT, Claude, etc.).",
         "sidebar_legal_md": """### ⚖️ Legal Compliance (Republic of Kazakhstan):
 - **Art. 21 Constitution of the RK** — right to privacy, secrecy of correspondence and telephone conversations.
-- **Art. 114 Civil Code of the RK** — protection of private life secrecy.
+- **Art. 144 Civil Code of the RK** — protection of private life secrecy.
 - **Digital Code of the RK** (Arts. 4, 5, 16, 20, 21, 41, 43):
   - *Art. 21* — protection of digital identification records as intangible benefits
   - *Art. 41* — right to erasure, anonymization and restriction of processing
@@ -506,7 +506,7 @@ LEGAL_BASES_I18N = {
             "recommendation": "Міндетті түрде иесіздендіру қажет! Құқықтық талдау үшін қажет емес.",
         },
         "FIO": {
-            "ground": "«Дербес деректер туралы» ҚР Заңының 6-бабы, ҚР Конституциясының 21-бабы, ҚР АК 114-бабы: жеке бастың тікелей сәйкестендіргіші және жеке өмір құпиясы (8, 16-баптар).",
+            "ground": "«Дербес деректер туралы» ҚР Заңының 6-бабы, ҚР Конституциясының 21-бабы, ҚР АК 144-бабы: жеке бастың тікелей сәйкестендіргіші және жеке өмір құпиясы (8, 16-баптар).",
             "recommendation": "Контекстік рөлді сақтай отырып бүркемелеу ұсынылады.",
         },
         "PHONE": {
@@ -560,7 +560,7 @@ LEGAL_BASES_I18N = {
             "recommendation": "Must depersonalize! Not needed for legal analysis.",
         },
         "FIO": {
-            "ground": "Art. 6 RK Personal Data Law, Art. 21 Constitution of the RK, Art. 114 RK Civil Code: direct personal identifier & privacy (Arts. 8 & 16).",
+            "ground": "Art. 6 RK Personal Data Law, Art. 21 Constitution of the RK, Art. 144 RK Civil Code: direct personal identifier & privacy (Arts. 8 & 16).",
             "recommendation": "Recommended to mask while preserving contextual legal role.",
         },
         "PHONE": {

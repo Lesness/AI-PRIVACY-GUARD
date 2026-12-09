@@ -36,6 +36,8 @@ class TestI18n(unittest.TestCase):
             self.assertNotIn("18-баб", sidebar_md)
             self.assertNotIn("Art. 18", sidebar_md)
             self.assertIn("21", sidebar_md)
+            self.assertNotIn("114", sidebar_md)
+            self.assertIn("144", sidebar_md)
 
             for etype in expected_types:
                 ground, rec = get_localized_legal(etype, lang)
@@ -44,6 +46,10 @@ class TestI18n(unittest.TestCase):
                 self.assertNotIn("ст. 18", ground)
                 self.assertNotIn("18-баб", ground)
                 self.assertNotIn("Art. 18", ground)
+                self.assertNotIn("114", ground)
+
+            fio_ground, _ = get_localized_legal("FIO", lang)
+            self.assertIn("144", fio_ground)
 
     def test_risk_labels_translated_across_all_languages(self):
         for lang in LANGUAGES:
