@@ -18,6 +18,11 @@ from backend.ml_core.masker import PrivacyMasker
 from backend.parsers.docx_parser import extract_text_from_docx, mask_docx_bytes
 from backend.parsers.pdf_parser import extract_text_from_image_detailed, extract_text_from_pdf_detailed
 
+try:
+    from frontend.i18n import LANGUAGES, get_localized_legal, get_localized_risk, t
+except ImportError:
+    from i18n import LANGUAGES, get_localized_legal, get_localized_risk, t
+
 st.set_page_config(
     page_title="AI Privacy Guard | LawLight",
     page_icon="🛡️",
@@ -28,7 +33,7 @@ st.set_page_config(
 API_BASE_URL = os.getenv("PRIVACY_GUARD_API_URL", "").rstrip("/")
 
 
-@st.cache_resource(show_spinner="Загрузка локальных NLP-моделей...")
+@st.cache_resource(show_spinner="Loading local NLP models...")
 def get_local_ml():
     """Загружает Natasha NER и маскер один раз на процесс (экономия RAM в Streamlit Cloud)."""
     return PrivacyAnalyzer(), PrivacyMasker()
@@ -100,36 +105,24 @@ def add_manual_entities(text: str, existing_entities: list, query: str, ent_type
     return updated, added
 
 
-# Боковая панель с правовой справкой и настройками оператора
+# Боковая панель с выбором языка, оператором и правовой справкой
 with st.sidebar:
+    lang = st.selectbox(
+        "🌐 Язык / Тіл / Language",
+        options=list(LANGUAGES.keys()),
+        format_func=lambda code: LANGUAGES[code],
+        key="ui_lang",
+    )
     st.image("https://img.icons8.com/fluency/96/shield.png", width=64)
     st.title("LawLight Guard")
-    operator_name = st.text_input("👤 Оператор (для отчёта ИБ)", value="Оператор")
-    st.markdown("""
-    **AI Privacy Guard** — локальный privacy-слой между пользователем и генеративным ИИ (ChatGPT, Claude и др.).
-    
-    ### ⚖️ Правовое соответствие (Законодательство РК):
-    - **ст. 21 Конституции РК** — тайна личной жизни, переписки и телефонных переговоров.
-    - **ст. 114 Гражданского кодекса РК** — охрана тайны личной жизни.
-    - **Цифровой кодекс РК** (ст. 4, 5, 16, 20, 21, 41, 43):
-      - *ст. 21* — защита идентификационных записей как нематериальных благ
-      - *ст. 41* — право на удаление, анонимизацию и ограничение обработки
-    - **Закон РК «О персональных данных и их защите»**:
-      - *ст. 6* — категории идентификаторов
-      - *ст. 7 п. 8* — запрет несанкционированного сбора ПД для обучения ИИ
-      - *ст. 8* — регламент согласия и его отзыв
-      - *ст. 11* — конфиденциальность данных ограниченного доступа
-      - *ст. 16* — запрет трансграничной передачи ПД без согласия
-      - *ст. 17* — режим обезличивания данных
-      - *ст. 23-2* — фиксация инцидентов в Реестре нарушений безопасности ПД
-    - **Закон РК «Об искусственном интеллекте»**:
-      - *ст. 17 п. 2* — классификация как система низкой автономности (Human-in-the-loop)
-    """)
-    st.info("🔒 Все документы обрабатываются в локальном контуре. Исходные тексты и таблица демаскирования хранятся только в памяти вашей сессии.")
+    operator_name = st.text_input(t(lang, "operator_label"), value=t(lang, "operator_default"))
+    st.markdown(t(lang, "sidebar_intro"))
+    st.markdown(t(lang, "sidebar_legal_md"))
+    st.info(t(lang, "sidebar_local_info"))
 
 # Заголовок страницы
-st.title("🛡️ AI Privacy Guard (LawLight)")
-st.caption("Предотвращение несанкционированной утечки персональных данных во внешние генеративные сервисы")
+st.title(t(lang, "app_title"))
+st.caption(t(lang, "app_caption"))
 
 # Инициализация состояния сессии
 defaults = {
@@ -147,17 +140,17 @@ for k, v in defaults.items():
     if k not in st.session_state:
         st.session_state[k] = v
 
-tab_file, tab_paste = st.tabs(["📁 Загрузить файл (PDF / DOCX / TXT / Скан)", "📋 Вставить текст напрямую"])
+tab_file, tab_paste = st.tabs([t(lang, "tab_file"), t(lang, "tab_paste")])
 
 with tab_file:
     uploaded_file = st.file_uploader(
-        "Выберите документ",
+        t(lang, "file_uploader_label"),
         type=["txt", "pdf", "docx", "png", "jpg", "jpeg"],
-        help="Поддерживаются договоры, иски, таблицы DOCX, PDF и сканы (при наличии Tesseract OCR)",
+        help=t(lang, "file_uploader_help"),
     )
     if uploaded_file is not None:
-        if st.button("🚀 Извлечь текст и запустить Privacy-анализ", key="btn_upload", type="primary"):
-            with st.spinner("Извлечение текста и NLP-анализ на соответствие Закону РК..."):
+        if st.button(t(lang, "btn_upload"), key="btn_upload", type="primary"):
+            with st.spinner(t(lang, "spinner_upload")):
                 raw_bytes = uploaded_file.getvalue()
                 used_api = False
                 if API_BASE_URL:
@@ -189,17 +182,17 @@ with tab_file:
                 st.session_state.doc_name = uploaded_file.name
 
                 if st.session_state.extracted_text:
-                    st.success(f"Документ обработан! Обнаружено сущностей: {len(st.session_state.entities)}")
+                    st.success(t(lang, "upload_success", count=len(st.session_state.entities)))
 
 with tab_paste:
     raw_input = st.text_area(
-        "Вставьте текст договора или запроса сюда:",
+        t(lang, "paste_label"),
         height=150,
-        placeholder="ТОО МФО... БИН... ФИО... ИИН...",
+        placeholder=t(lang, "paste_placeholder"),
     )
-    if st.button("🔍 Проанализировать текст", key="btn_paste", type="primary"):
+    if st.button(t(lang, "btn_paste"), key="btn_paste", type="primary"):
         if raw_input.strip():
-            with st.spinner("NLP-анализ текста..."):
+            with st.spinner(t(lang, "spinner_paste")):
                 used_api = False
                 if API_BASE_URL:
                     try:
@@ -223,15 +216,17 @@ with tab_paste:
                 st.session_state.mapping = {}
                 st.session_state.unmasked_text = ""
                 st.session_state.doc_name = "direct_text_input"
-                st.success(f"Анализ завершён! Обнаружено сущностей: {len(st.session_state.entities)}")
+                st.success(t(lang, "paste_success", count=len(st.session_state.entities)))
         else:
-            st.warning("Пожалуйста, введите текст для анализа.")
+            st.warning(t(lang, "paste_empty_warn"))
 
 # Предупреждения по OCR / сканам
 meta = st.session_state.get("upload_meta") or {}
 if meta.get("ocr_used"):
-    st.info("🔎 Обнаружен скан-документ: текст извлечён с помощью локального Tesseract OCR.")
-if meta.get("warning"):
+    st.info(t(lang, "ocr_used_info"))
+if meta.get("is_scanned") and not meta.get("ocr_used"):
+    st.warning(t(lang, "ocr_missing_warning"))
+elif meta.get("warning"):
     st.warning(meta["warning"])
 
 # Если текст загружен и проанализирован
@@ -244,32 +239,46 @@ if st.session_state.extracted_text:
     low_count = sum(1 for e in st.session_state.entities if e.get("risk_level") == "Низкий")
 
     m1, m2, m3, m4 = st.columns(4)
-    m1.metric("🔴 Критический риск (ИИН/Паспорт)", crit_count)
-    m2.metric("🟠 Высокий риск (ФИО/Конф.)", high_count)
-    m3.metric("🟡 Средний риск (Тел/Email/Адрес/IBAN)", med_count)
-    m4.metric("🟢 Низкий риск (БИН/Организации/Города)", low_count)
+    m1.metric(t(lang, "metric_crit"), crit_count)
+    m2.metric(t(lang, "metric_high"), high_count)
+    m3.metric(t(lang, "metric_med"), med_count)
+    m4.metric(t(lang, "metric_low"), low_count)
 
     col_orig, col_pdl = st.columns([1, 1.3])
 
     with col_orig:
-        st.subheader("📄 Исходный текст документа")
-        st.text_area("Оригинальный контент", st.session_state.extracted_text, height=520, disabled=True)
+        st.subheader(t(lang, "orig_subheader"))
+        st.text_area(t(lang, "orig_text_label"), st.session_state.extracted_text, height=520, disabled=True)
 
     with col_pdl:
-        st.subheader("⚖️ Privacy Decision Layer")
-        st.write("Проверьте найденные идентификаторы и выберите режим маскирования:")
+        st.subheader(t(lang, "pdl_subheader"))
+        st.write(t(lang, "pdl_desc"))
 
         if st.session_state.entities:
+            col_num = t(lang, "col_num")
+            col_value = t(lang, "col_value")
+            col_category = t(lang, "col_category")
+            col_risk = t(lang, "col_risk")
+            col_action = t(lang, "col_action")
+            col_legal = t(lang, "col_legal")
+            col_rec = t(lang, "col_rec")
+
             table_data = []
             for i, ent in enumerate(st.session_state.entities):
+                loc_ground, loc_rec = get_localized_legal(
+                    ent["type"],
+                    lang,
+                    ent.get("legal_ground", ""),
+                    ent.get("recommendation", ""),
+                )
                 table_data.append({
-                    "№": i + 1,
-                    "Значение": ent["value"],
-                    "Категория": ent["type"],
-                    "Уровень риска": ent.get("risk_level", "Средний"),
-                    "Действие": ent.get("action", "mask"),
-                    "Правовое основание": ent.get("legal_ground", ""),
-                    "Рекомендация": ent.get("recommendation", ""),
+                    col_num: i + 1,
+                    col_value: ent["value"],
+                    col_category: ent["type"],
+                    col_risk: get_localized_risk(ent.get("risk_level", "Средний"), lang),
+                    col_action: ent.get("action", "mask"),
+                    col_legal: loc_ground,
+                    col_rec: loc_rec,
                 })
 
             df = pd.DataFrame(table_data)
@@ -277,43 +286,43 @@ if st.session_state.extracted_text:
             edited_df = st.data_editor(
                 df,
                 column_config={
-                    "№": st.column_config.NumberColumn("№", width="small"),
-                    "Значение": st.column_config.TextColumn("Значение", width="medium"),
-                    "Категория": st.column_config.TextColumn("Категория", width="small"),
-                    "Уровень риска": st.column_config.TextColumn("Уровень риска", width="small"),
-                    "Действие": st.column_config.SelectboxColumn(
-                        "Действие",
-                        help="mask — заменить на безопасный токен, keep — оставить в оригинале",
+                    col_num: st.column_config.NumberColumn(col_num, width="small"),
+                    col_value: st.column_config.TextColumn(col_value, width="medium"),
+                    col_category: st.column_config.TextColumn(col_category, width="small"),
+                    col_risk: st.column_config.TextColumn(col_risk, width="small"),
+                    col_action: st.column_config.SelectboxColumn(
+                        col_action,
+                        help=t(lang, "col_action_help"),
                         options=["mask", "keep"],
                         required=True,
                         width="small",
                     ),
-                    "Правовое основание": st.column_config.TextColumn("Правовое основание (Законы РК)", width="large"),
-                    "Рекомендация": st.column_config.TextColumn("Рекомендация", width="medium"),
+                    col_legal: st.column_config.TextColumn(t(lang, "col_legal_hdr"), width="large"),
+                    col_rec: st.column_config.TextColumn(col_rec, width="medium"),
                 },
-                disabled=["№", "Значение", "Категория", "Уровень риска", "Правовое основание", "Рекомендация"],
+                disabled=[col_num, col_value, col_category, col_risk, col_legal, col_rec],
                 width="stretch",
                 height=360,
-                key="editor",
+                key=f"editor_{lang}",
             )
 
             for i in range(len(edited_df)):
-                st.session_state.entities[i]["action"] = edited_df.iloc[i]["Действие"]
+                st.session_state.entities[i]["action"] = edited_df.iloc[i][col_action]
         else:
-            st.success("✅ Персональные данные ограниченного доступа не найдены.")
+            st.success(t(lang, "no_entities_ok"))
 
         # Ручное добавление пропущенных фрагментов (Human-in-the-loop)
-        with st.expander("➕ Добавить сущность вручную (если NLP пропустил)"):
+        with st.expander(t(lang, "manual_expander")):
             man_col1, man_col2 = st.columns([2, 1])
             with man_col1:
-                manual_val = st.text_input("Точный фрагмент текста для скрытия", key="manual_val")
+                manual_val = st.text_input(t(lang, "manual_input"), key="manual_val")
             with man_col2:
                 manual_type = st.selectbox(
-                    "Категория",
+                    t(lang, "manual_category"),
                     ["CUSTOM", "FIO", "IIN", "DOC", "PHONE", "EMAIL", "ADDRESS", "IBAN"],
                     key="manual_type",
                 )
-            if st.button("Добавить в таблицу", key="btn_add_manual"):
+            if st.button(t(lang, "manual_btn"), key="btn_add_manual"):
                 updated, added_count = add_manual_entities(
                     st.session_state.extracted_text,
                     st.session_state.entities,
@@ -322,14 +331,14 @@ if st.session_state.extracted_text:
                 )
                 if added_count > 0:
                     st.session_state.entities = updated
-                    st.success(f"Добавлено вхождений: {added_count}")
+                    st.success(t(lang, "manual_added", count=added_count))
                     st.rerun()
                 else:
-                    st.warning("Фрагмент не найден в тексте или уже включён в таблицу.")
+                    st.warning(t(lang, "manual_not_found"))
 
         if st.session_state.entities:
-            if st.button("🛡️ Сформировать безопасную версию (Обезличить)", type="primary", use_container_width=True):
-                with st.spinner("Контекстное маскирование..."):
+            if st.button(t(lang, "btn_mask"), type="primary", use_container_width=True):
+                with st.spinner(t(lang, "spinner_mask")):
                     used_api = False
                     if API_BASE_URL:
                         try:
@@ -362,29 +371,33 @@ if st.session_state.extracted_text:
                             value_to_tag,
                         )
 
-                    report = build_audit_report(st.session_state.doc_name, st.session_state.entities, operator_name)
+                    report = build_audit_report(
+                        st.session_state.doc_name, st.session_state.entities, operator_name, lang=lang
+                    )
                     append_audit_log(report["summary"])
-                    st.success("Безопасная версия готова к отправке в ИИ!")
+                    st.success(t(lang, "mask_success"))
 
 # Блок результатов: Безопасный текст, Аудит-отчет и Обратное демаскирование
 if st.session_state.masked_text:
     st.divider()
-    st.header("✅ Результаты обработки")
+    st.header(t(lang, "results_header"))
 
-    report = build_audit_report(st.session_state.doc_name, st.session_state.entities, operator_name)
+    report = build_audit_report(
+        st.session_state.doc_name, st.session_state.entities, operator_name, lang=lang
+    )
     res_col1, res_col2 = st.columns([1.2, 0.8])
 
     with res_col1:
-        st.subheader("🤖 Безопасный текст для передачи в ChatGPT / Claude")
+        st.subheader(t(lang, "safe_text_subheader"))
         st.text_area(
-            "Скопируйте этот текст в промпт внешнего LLM",
+            t(lang, "safe_text_label"),
             st.session_state.masked_text,
             height=380,
         )
         dl_col1, dl_col2 = st.columns(2)
         with dl_col1:
             st.download_button(
-                label="📥 Скачать безопасный текст (.txt)",
+                label=t(lang, "btn_dl_txt"),
                 data=st.session_state.masked_text,
                 file_name=f"safe_{st.session_state.doc_name}.txt",
                 mime="text/plain",
@@ -393,7 +406,7 @@ if st.session_state.masked_text:
         with dl_col2:
             if st.session_state.masked_docx_bytes:
                 st.download_button(
-                    label="📄 Скачать обезличенный DOCX",
+                    label=t(lang, "btn_dl_docx"),
                     data=st.session_state.masked_docx_bytes,
                     file_name=f"safe_{st.session_state.doc_name}",
                     mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -401,8 +414,8 @@ if st.session_state.masked_text:
                 )
 
     with res_col2:
-        st.subheader("📋 Privacy Audit Report")
-        st.caption("Отчет для службы информационной безопасности (ст. 16, 17, 23-2 Закона РК «О ПД»)")
+        st.subheader(t(lang, "audit_subheader"))
+        st.caption(t(lang, "audit_caption"))
         if report["summary"]["compliant"]:
             st.success(report["summary"]["status"])
         else:
@@ -412,7 +425,7 @@ if st.session_state.masked_text:
         r_col1, r_col2 = st.columns(2)
         with r_col1:
             st.download_button(
-                label="📑 Отчет (.md)",
+                label=t(lang, "btn_dl_md"),
                 data=report["markdown"],
                 file_name=f"privacy_report_{st.session_state.doc_name}.md",
                 mime="text/markdown",
@@ -420,7 +433,7 @@ if st.session_state.masked_text:
             )
         with r_col2:
             st.download_button(
-                label="🧾 Отчет (.json)",
+                label=t(lang, "btn_dl_json"),
                 data=report["json_str"],
                 file_name=f"privacy_report_{st.session_state.doc_name}.json",
                 mime="application/json",
@@ -429,23 +442,23 @@ if st.session_state.masked_text:
 
     # Блок обратного демаскирования (Re-hydration)
     st.divider()
-    st.subheader("🔄 Обратное демаскирование (ответ от ChatGPT / Claude)")
-    st.caption("Вставьте ответ внешнего ИИ, содержащий токены вида `[Заказчик_1]`, `[ИИН_1]` — система вернёт реальные данные локально в браузере.")
+    st.subheader(t(lang, "unmask_subheader"))
+    st.caption(t(lang, "unmask_caption"))
 
     if st.session_state.mapping:
-        with st.expander("🔑 Локальная таблица соответствий текущей сессии"):
+        with st.expander(t(lang, "mapping_expander")):
             map_df = pd.DataFrame(
-                [{"Токен": k, "Исходное значение": v} for k, v in st.session_state.mapping.items()]
+                [{t(lang, "col_token"): k, t(lang, "col_original"): v} for k, v in st.session_state.mapping.items()]
             )
             st.dataframe(map_df, use_container_width=True, hide_index=True)
 
     llm_response = st.text_area(
-        "Ответ от внешнего ИИ с токенами:",
+        t(lang, "llm_input_label"),
         height=160,
-        placeholder="Например: [Заказчик_1] обязан уведомить [Водитель_1] по телефону [Телефон_1]...",
+        placeholder=t(lang, "llm_input_placeholder"),
         key="llm_response_input",
     )
-    if st.button("🔓 Восстановить реальные данные", key="btn_unmask"):
+    if st.button(t(lang, "btn_unmask"), key="btn_unmask"):
         if llm_response.strip():
             used_api = False
             if API_BASE_URL:
@@ -466,12 +479,12 @@ if st.session_state.masked_text:
 
     if st.session_state.unmasked_text:
         st.text_area(
-            "Восстановленный итоговый текст:",
+            t(lang, "unmasked_label"),
             st.session_state.unmasked_text,
             height=200,
         )
         st.download_button(
-            label="📥 Скачать восстановленный ответ (.txt)",
+            label=t(lang, "btn_dl_unmasked"),
             data=st.session_state.unmasked_text,
             file_name=f"restored_{st.session_state.doc_name}.txt",
             mime="text/plain",
@@ -479,9 +492,19 @@ if st.session_state.masked_text:
 
 # Локальный журнал аудита (только метаданные, без ПД)
 st.divider()
-with st.expander("📜 Журнал аудита (локальная история без сохранения ПД)"):
+with st.expander(t(lang, "log_expander")):
     logs = get_recent_audit_logs(limit=20)
     if logs:
-        st.dataframe(pd.DataFrame(logs), use_container_width=True, hide_index=True)
+        logs_df = pd.DataFrame(logs).rename(columns={
+            "timestamp": t(lang, "log_col_timestamp"),
+            "operator": t(lang, "log_col_operator"),
+            "doc_name": t(lang, "log_col_doc"),
+            "compliant": t(lang, "log_col_compliant"),
+            "total": t(lang, "log_col_total"),
+            "masked": t(lang, "log_col_masked"),
+            "crit_unmasked": t(lang, "log_col_crit_unmasked"),
+            "high_unmasked": t(lang, "log_col_high_unmasked"),
+        })
+        st.dataframe(logs_df, use_container_width=True, hide_index=True)
     else:
-        st.caption("Журнал пока пуст. Записи появятся после первого обезличивания документа.")
+        st.caption(t(lang, "log_empty"))

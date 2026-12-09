@@ -1,0 +1,447 @@
+"""Модуль локализации интерфейса LawLight AI Privacy Guard (Русский / Қазақша / English)."""
+
+from typing import Tuple
+
+try:
+    from backend.ml_core.legal_bases import LEGAL_BASES as _RU_LEGAL_BASES
+except ImportError:
+    from ml_core.legal_bases import LEGAL_BASES as _RU_LEGAL_BASES
+
+LANGUAGES = {
+    "ru": "🇷🇺 Русский",
+    "kk": "🇰🇿 Қазақша",
+    "en": "🇬🇧 English",
+}
+
+RISK_LABELS = {
+    "ru": {
+        "Критичный": "Критичный",
+        "Высокий": "Высокий",
+        "Средний": "Средний",
+        "Низкий": "Низкий",
+    },
+    "kk": {
+        "Критичный": "Сыни",
+        "Высокий": "Жоғары",
+        "Средний": "Орташа",
+        "Низкий": "Төмен",
+    },
+    "en": {
+        "Критичный": "Critical",
+        "Высокий": "High",
+        "Средний": "Medium",
+        "Низкий": "Low",
+    },
+}
+
+TRANSLATIONS = {
+    "ru": {
+        "operator_label": "👤 Оператор (для отчёта ИБ)",
+        "operator_default": "Оператор",
+        "sidebar_intro": "**AI Privacy Guard** — локальный privacy-слой между пользователем и генеративным ИИ (ChatGPT, Claude и др.).",
+        "sidebar_legal_md": """### ⚖️ Правовое соответствие (Законодательство РК):
+- **ст. 21 Конституции РК** — тайна личной жизни, переписки и телефонных переговоров.
+- **ст. 114 Гражданского кодекса РК** — охрана тайны личной жизни.
+- **Цифровой кодекс РК** (ст. 4, 5, 16, 20, 21, 41, 43):
+  - *ст. 21* — защита идентификационных записей как нематериальных благ
+  - *ст. 41* — право на удаление, анонимизацию и ограничение обработки
+- **Закон РК «О персональных данных и их защите»**:
+  - *ст. 6* — категории идентификаторов
+  - *ст. 7 п. 8* — запрет несанкционированного сбора ПД для обучения ИИ
+  - *ст. 8* — регламент согласия и его отзыв
+  - *ст. 11* — конфиденциальность данных ограниченного доступа
+  - *ст. 16* — запрет трансграничной передачи ПД без согласия
+  - *ст. 17* — режим обезличивания данных
+  - *ст. 23-2* — фиксация инцидентов в Реестре нарушений безопасности ПД
+- **Закон РК «Об искусственном интеллекте»**:
+  - *ст. 17 п. 2* — классификация как система низкой автономности (Human-in-the-loop)""",
+        "sidebar_local_info": "🔒 Все документы обрабатываются в локальном контуре. Исходные тексты и таблица демаскирования хранятся только в памяти вашей сессии.",
+        "app_title": "🛡️ AI Privacy Guard (LawLight)",
+        "app_caption": "Предотвращение несанкционированной утечки персональных данных во внешние генеративные сервисы",
+        "tab_file": "📁 Загрузить файл (PDF / DOCX / TXT / Скан)",
+        "tab_paste": "📋 Вставить текст напрямую",
+        "file_uploader_label": "Выберите документ",
+        "file_uploader_help": "Поддерживаются договоры, иски, таблицы DOCX, PDF и сканы (при наличии Tesseract OCR)",
+        "btn_upload": "🚀 Извлечь текст и запустить Privacy-анализ",
+        "spinner_upload": "Извлечение текста и NLP-анализ на соответствие Закону РК...",
+        "upload_success": "Документ обработан! Обнаружено сущностей: {count}",
+        "paste_label": "Вставьте текст договора или запроса сюда:",
+        "paste_placeholder": "ТОО МФО... БИН... ФИО... ИИН...",
+        "btn_paste": "🔍 Проанализировать текст",
+        "spinner_paste": "NLP-анализ текста...",
+        "paste_success": "Анализ завершён! Обнаружено сущностей: {count}",
+        "paste_empty_warn": "Пожалуйста, введите текст для анализа.",
+        "ocr_used_info": "🔎 Обнаружен скан-документ: текст извлечён с помощью локального Tesseract OCR.",
+        "ocr_missing_warning": "Загруженный документ является сканом или изображением без текстового слоя, а движок Tesseract OCR не установлен в системе. Распознайте файл или загрузите DOCX/TXT.",
+        "metric_crit": "🔴 Критический риск (ИИН/Паспорт)",
+        "metric_high": "🟠 Высокий риск (ФИО/Конф.)",
+        "metric_med": "🟡 Средний риск (Тел/Email/Адрес/IBAN)",
+        "metric_low": "🟢 Низкий риск (БИН/Организации/Города)",
+        "orig_subheader": "📄 Исходный текст документа",
+        "orig_text_label": "Оригинальный контент",
+        "pdl_subheader": "⚖️ Privacy Decision Layer",
+        "pdl_desc": "Проверьте найденные идентификаторы и выберите режим маскирования:",
+        "no_entities_ok": "✅ Персональные данные ограниченного доступа не найдены.",
+        "col_num": "№",
+        "col_value": "Значение",
+        "col_category": "Категория",
+        "col_risk": "Уровень риска",
+        "col_action": "Действие",
+        "col_action_help": "mask — заменить на безопасный токен, keep — оставить в оригинале",
+        "col_legal": "Правовое основание",
+        "col_legal_hdr": "Правовое основание (Законы РК)",
+        "col_rec": "Рекомендация",
+        "manual_expander": "➕ Добавить сущность вручную (если NLP пропустил)",
+        "manual_input": "Точный фрагмент текста для скрытия",
+        "manual_category": "Категория",
+        "manual_btn": "Добавить в таблицу",
+        "manual_added": "Добавлено вхождений: {count}",
+        "manual_not_found": "Фрагмент не найден в тексте или уже включён в таблицу.",
+        "btn_mask": "🛡️ Сформировать безопасную версию (Обезличить)",
+        "spinner_mask": "Контекстное маскирование...",
+        "mask_success": "Безопасная версия готова к отправке в ИИ!",
+        "results_header": "✅ Результаты обработки",
+        "safe_text_subheader": "🤖 Безопасный текст для передачи в ChatGPT / Claude",
+        "safe_text_label": "Скопируйте этот текст в промпт внешнего LLM",
+        "btn_dl_txt": "📥 Скачать безопасный текст (.txt)",
+        "btn_dl_docx": "📄 Скачать обезличенный DOCX",
+        "audit_subheader": "📋 Privacy Audit Report",
+        "audit_caption": "Отчет для службы информационной безопасности (ст. 16, 17, 23-2 Закона РК «О ПД»)",
+        "btn_dl_md": "📑 Отчет (.md)",
+        "btn_dl_json": "🧾 Отчет (.json)",
+        "unmask_subheader": "🔄 Обратное демаскирование (ответ от ChatGPT / Claude)",
+        "unmask_caption": "Вставьте ответ внешнего ИИ, содержащий токены вида `[Заказчик_1]`, `[ИИН_1]` — система вернёт реальные данные локально в браузере.",
+        "mapping_expander": "🔑 Локальная таблица соответствий текущей сессии",
+        "col_token": "Токен",
+        "col_original": "Исходное значение",
+        "llm_input_label": "Ответ от внешнего ИИ с токенами:",
+        "llm_input_placeholder": "Например: [Заказчик_1] обязан уведомить [Водитель_1] по телефону [Телефон_1]...",
+        "btn_unmask": "🔓 Восстановить реальные данные",
+        "unmasked_label": "Восстановленный итоговый текст:",
+        "btn_dl_unmasked": "📥 Скачать восстановленный ответ (.txt)",
+        "log_expander": "📜 Журнал аудита (локальная история без сохранения ПД)",
+        "log_empty": "Журнал пока пуст. Записи появятся после первого обезличивания документа.",
+        "log_col_timestamp": "Дата и время",
+        "log_col_operator": "Оператор",
+        "log_col_doc": "Документ",
+        "log_col_compliant": "Соответствие",
+        "log_col_total": "Всего",
+        "log_col_masked": "Обезличено",
+        "log_col_crit_unmasked": "Крит. не скрыто",
+        "log_col_high_unmasked": "Высок. не скрыто",
+    },
+    "kk": {
+        "operator_label": "👤 Оператор (АҚ есебі үшін)",
+        "operator_default": "Оператор",
+        "sidebar_intro": "**AI Privacy Guard** — пайдаланушы мен генеративті ЖИ (ChatGPT, Claude және т.б.) арасындағы жергілікті privacy-қабат.",
+        "sidebar_legal_md": """### ⚖️ Құқықтық сәйкестік (ҚР Заңнамасы):
+- **ҚР Конституциясының 21-бабы** — жеке өмірге қол сұғылмаушылық, хат жазысу мен телефон сөйлесулерінің құпиясы.
+- **ҚР Азаматтық кодексінің 114-бабы** — жеке өмір құпиясын қорғау.
+- **ҚР Цифрлық кодексі** (4, 5, 16, 20, 21, 41, 43-баптар):
+  - *21-бап* — сәйкестендіру цифрлық жазбаларын материалдық емес игілік ретінде қорғау
+  - *41-бап* — өшіру, иесіздендіру және өңдеуді шектеу құқығы
+- **«Дербес деректер және оларды қорғау туралы» ҚР Заңы**:
+  - *6-бап* — сәйкестендіргіштер санаттары
+  - *7-бап 8-т.* — ЖИ оқыту үшін дербес деректерді рұқсатсыз жинауға тыйым салу
+  - *8-бап* — келісім беру және оны кері қайтарып алу тәртібі
+  - *11-бап* — қолжетімділігі шектеулі деректердің құпиялылығы
+  - *16-бап* — келісімсіз дербес деректерді трансшекаралық беруге тыйым
+  - *17-бап* — деректерді иесіздендіру режимі
+  - *23-2-бап* — дербес деректер қауіпсіздігін бұзу тізілімінде тіркеу
+- **«Жасанды интеллект туралы» ҚР Заңы**:
+  - *17-бап 2-т.* — дербестігі төмен жүйе ретінде жіктеу (Human-in-the-loop)""",
+        "sidebar_local_info": "🔒 Барлық құжаттар жергілікті контурда өңделеді. Бастапқы мәтіндер мен кері қалпына келтіру кестесі тек сессия жадында сақталады.",
+        "app_title": "🛡️ AI Privacy Guard (LawLight)",
+        "app_caption": "Сыртқы генеративті сервистерге дербес деректердің рұқсатсыз таралуын болдырмау",
+        "tab_file": "📁 Файл жүктеу (PDF / DOCX / TXT / Скан)",
+        "tab_paste": "📋 Мәтінді тікелей енгізу",
+        "file_uploader_label": "Құжатты таңдаңыз",
+        "file_uploader_help": "Шарттар, талап-арыздар, DOCX кестелері, PDF және скан-құжаттар (Tesseract OCR болғанда) қолдау табады",
+        "btn_upload": "🚀 Мәтінді шығару және Privacy-талдауды бастау",
+        "spinner_upload": "Мәтінді шығару және ҚР Заңына сәйкес NLP-талдау...",
+        "upload_success": "Құжат өңделді! Анықталған нысандар: {count}",
+        "paste_label": "Шарт немесе сұраным мәтінін осы жерге қойыңыз:",
+        "paste_placeholder": "ЖШС... БСН... Аты-жөні... ЖСН...",
+        "btn_paste": "🔍 Мәтінді талдау",
+        "spinner_paste": "Мәтінді NLP-талдау...",
+        "paste_success": "Талдау аяқталды! Анықталған нысандар: {count}",
+        "paste_empty_warn": "Талдау үшін мәтін енгізіңіз.",
+        "ocr_used_info": "🔎 Скан-құжат анықталды: мәтін жергілікті Tesseract OCR арқылы шығарылды.",
+        "ocr_missing_warning": "Жүктелген құжат — мәтіндік қабаты жоқ скан немесе сурет, ал жүйеде Tesseract OCR орнатылмаған. Файлды танып немесе DOCX/TXT жүктеңіз.",
+        "metric_crit": "🔴 Сыни тәуекел (ЖСН/Құжат)",
+        "metric_high": "🟠 Жоғары тәуекел (Аты-жөні/Құпия)",
+        "metric_med": "🟡 Орташа тәуекел (Тел/Email/Мекенжай/IBAN)",
+        "metric_low": "🟢 Төмен тәуекел (БСН/Ұйымдар/Қалалар)",
+        "orig_subheader": "📄 Құжаттың бастапқы мәтіні",
+        "orig_text_label": "Түпнұсқа мазмұны",
+        "pdl_subheader": "⚖️ Privacy Decision Layer",
+        "pdl_desc": "Табылған сәйкестендіргіштерді тексеріп, бүркемелеу режимін таңдаңыз:",
+        "no_entities_ok": "✅ Қолжетімділігі шектеулі дербес деректер табылған жоқ.",
+        "col_num": "№",
+        "col_value": "Мәні",
+        "col_category": "Санаты",
+        "col_risk": "Тәуекел деңгейі",
+        "col_action": "Әрекет",
+        "col_action_help": "mask — қауіпсіз токенге ауыстыру, keep — түпнұсқада қалдыру",
+        "col_legal": "Құқықтық негіздеме",
+        "col_legal_hdr": "Құқықтық негіздеме (ҚР Заңдары)",
+        "col_rec": "Ұсыныс",
+        "manual_expander": "➕ Нысанды қолмен қосу (NLP өткізіп алса)",
+        "manual_input": "Жасырылатын мәтіннің нақты үзіндісі",
+        "manual_category": "Санаты",
+        "manual_btn": "Кестеге қосу",
+        "manual_added": "Қосылған кездесулер саны: {count}",
+        "manual_not_found": "Үзінді мәтінде табылмады немесе кестеде бар.",
+        "btn_mask": "🛡️ Қауіпсіз нұсқаны жасау (Иесіздендіру)",
+        "spinner_mask": "Контекстік бүркемелеу...",
+        "mask_success": "Қауіпсіз нұсқа ЖИ-ге жіберуге дайын!",
+        "results_header": "✅ Өңдеу нәтижелері",
+        "safe_text_subheader": "🤖 ChatGPT / Claude-қа жіберуге арналған қауіпсіз мәтін",
+        "safe_text_label": "Осы мәтінді сыртқы LLM промптына көшіріңіз",
+        "btn_dl_txt": "📥 Қауіпсіз мәтінді жүктеу (.txt)",
+        "btn_dl_docx": "📄 Иесіздендірілген DOCX жүктеу",
+        "audit_subheader": "📋 Privacy Audit Report",
+        "audit_caption": "Ақпараттық қауіпсіздік қызметіне арналған есеп («Дербес деректер туралы» ҚР Заңы 16, 17, 23-2-б.)",
+        "btn_dl_md": "📑 Есеп (.md)",
+        "btn_dl_json": "🧾 Есеп (.json)",
+        "unmask_subheader": "🔄 Кері қалпына келтіру (ChatGPT / Claude жауабы)",
+        "unmask_caption": "`[Заказчик_1]`, `[ИИН_1]` сияқты токендері бар ЖИ жауабын қойыңыз — жүйе нақты деректерді браузерде жергілікті түрде қайтарады.",
+        "mapping_expander": "🔑 Ағымдағы сессияның сәйкестік кестесі",
+        "col_token": "Токен",
+        "col_original": "Бастапқы мәні",
+        "llm_input_label": "Токендері бар сыртқы ЖИ жауабы:",
+        "llm_input_placeholder": "Мысалы: [Заказчик_1] [Водитель_1] тұлғасына [Телефон_1] нөмірі бойынша хабарлауы тиіс...",
+        "btn_unmask": "🔓 Нақты деректерді қалпына келтіру",
+        "unmasked_label": "Қалпына келтірілген қорытынды мәтін:",
+        "btn_dl_unmasked": "📥 Қалпына келтірілген жауапты жүктеу (.txt)",
+        "log_expander": "📜 Аудит журналы (дербес деректерсіз жергілікті тарих)",
+        "log_empty": "Журнал әзірге бос. Жазбалар құжатты алғаш рет иесіздендіргеннен кейін пайда болады.",
+        "log_col_timestamp": "Күні мен уақыты",
+        "log_col_operator": "Оператор",
+        "log_col_doc": "Құжат",
+        "log_col_compliant": "Сәйкестік",
+        "log_col_total": "Барлығы",
+        "log_col_masked": "Иесіздендірілді",
+        "log_col_crit_unmasked": "Сыни ашық",
+        "log_col_high_unmasked": "Жоғары ашық",
+    },
+    "en": {
+        "operator_label": "👤 Operator (for InfoSec audit)",
+        "operator_default": "Operator",
+        "sidebar_intro": "**AI Privacy Guard** — a local privacy layer between the user and generative AI (ChatGPT, Claude, etc.).",
+        "sidebar_legal_md": """### ⚖️ Legal Compliance (Republic of Kazakhstan):
+- **Art. 21 Constitution of the RK** — right to privacy, secrecy of correspondence and telephone conversations.
+- **Art. 114 Civil Code of the RK** — protection of private life secrecy.
+- **Digital Code of the RK** (Arts. 4, 5, 16, 20, 21, 41, 43):
+  - *Art. 21* — protection of digital identification records as intangible benefits
+  - *Art. 41* — right to erasure, anonymization and restriction of processing
+- **Law of the RK "On Personal Data and Their Protection"**:
+  - *Art. 6* — categories of personal identifiers
+  - *Art. 7 para. 8* — ban on unauthorized collection of PD for AI model training
+  - *Art. 8* — consent and withdrawal procedure
+  - *Art. 11* — confidentiality of restricted-access personal data
+  - *Art. 16* — ban on cross-border PD transfer without consent
+  - *Art. 17* — depersonalization (anonymization) regime
+  - *Art. 23-2* — logging incidents in the Personal Data Security Breach Registry
+- **Law of the RK "On Artificial Intelligence"**:
+  - *Art. 17 para. 2* — classification as a low-autonomy system (Human-in-the-loop)""",
+        "sidebar_local_info": "🔒 All documents are processed locally. Original texts and the unmasking mapping remain strictly in your session memory.",
+        "app_title": "🛡️ AI Privacy Guard (LawLight)",
+        "app_caption": "Preventing unauthorized personal data leakage into external generative AI services",
+        "tab_file": "📁 Upload file (PDF / DOCX / TXT / Scan)",
+        "tab_paste": "📋 Paste text directly",
+        "file_uploader_label": "Choose a document",
+        "file_uploader_help": "Supports contracts, claims, DOCX tables, PDFs, and scanned images (with Tesseract OCR)",
+        "btn_upload": "🚀 Extract text & run Privacy Analysis",
+        "spinner_upload": "Extracting text and running NLP analysis under RK law...",
+        "upload_success": "Document processed! Entities detected: {count}",
+        "paste_label": "Paste contract or prompt text here:",
+        "paste_placeholder": "LLP... BIN... Full Name... IIN...",
+        "btn_paste": "🔍 Analyze text",
+        "spinner_paste": "Running NLP analysis...",
+        "paste_success": "Analysis complete! Entities detected: {count}",
+        "paste_empty_warn": "Please enter text to analyze.",
+        "ocr_used_info": "🔎 Scanned document detected: text extracted using local Tesseract OCR.",
+        "ocr_missing_warning": "The uploaded file is a scan/image without a text layer and Tesseract OCR is not installed in this environment. Please run OCR first or upload DOCX/TXT.",
+        "metric_crit": "🔴 Critical Risk (IIN/Passport)",
+        "metric_high": "🟠 High Risk (Full Name/Conf.)",
+        "metric_med": "🟡 Medium Risk (Phone/Email/Address/IBAN)",
+        "metric_low": "🟢 Low Risk (BIN/Organizations/Cities)",
+        "orig_subheader": "📄 Original Document Text",
+        "orig_text_label": "Original content",
+        "pdl_subheader": "⚖️ Privacy Decision Layer",
+        "pdl_desc": "Review detected identifiers and choose the masking action:",
+        "no_entities_ok": "✅ No restricted-access personal data detected.",
+        "col_num": "#",
+        "col_value": "Value",
+        "col_category": "Category",
+        "col_risk": "Risk Level",
+        "col_action": "Action",
+        "col_action_help": "mask — replace with a safe token, keep — leave original value",
+        "col_legal": "Legal Basis",
+        "col_legal_hdr": "Legal Basis (RK Legislation)",
+        "col_rec": "Recommendation",
+        "manual_expander": "➕ Add entity manually (if missed by NLP)",
+        "manual_input": "Exact text fragment to hide",
+        "manual_category": "Category",
+        "manual_btn": "Add to table",
+        "manual_added": "Occurrences added: {count}",
+        "manual_not_found": "Fragment not found in text or already included in the table.",
+        "btn_mask": "🛡️ Generate Safe Version (Depersonalize)",
+        "spinner_mask": "Applying contextual masking...",
+        "mask_success": "Safe version is ready to send to AI!",
+        "results_header": "✅ Processing Results",
+        "safe_text_subheader": "🤖 Safe Text for ChatGPT / Claude",
+        "safe_text_label": "Copy this text into your external LLM prompt",
+        "btn_dl_txt": "📥 Download safe text (.txt)",
+        "btn_dl_docx": "📄 Download masked DOCX",
+        "audit_subheader": "📋 Privacy Audit Report",
+        "audit_caption": "Compliance report for InfoSec (Arts. 16, 17, 23-2 RK Personal Data Law)",
+        "btn_dl_md": "📑 Report (.md)",
+        "btn_dl_json": "🧾 Report (.json)",
+        "unmask_subheader": "🔄 Reverse Unmasking (ChatGPT / Claude response)",
+        "unmask_caption": "Paste an external AI response containing tokens like `[Заказчик_1]`, `[ИИН_1]` — the system restores original data locally in your browser.",
+        "mapping_expander": "🔑 Current session token mapping table",
+        "col_token": "Token",
+        "col_original": "Original Value",
+        "llm_input_label": "External AI response with tokens:",
+        "llm_input_placeholder": "Example: [Заказчик_1] must notify [Водитель_1] at [Телефон_1]...",
+        "btn_unmask": "🔓 Restore original data",
+        "unmasked_label": "Restored final text:",
+        "btn_dl_unmasked": "📥 Download restored response (.txt)",
+        "log_expander": "📜 Audit Log (local history without storing PD)",
+        "log_empty": "Audit log is empty. Records appear after your first depersonalization.",
+        "log_col_timestamp": "Timestamp",
+        "log_col_operator": "Operator",
+        "log_col_doc": "Document",
+        "log_col_compliant": "Compliant",
+        "log_col_total": "Total",
+        "log_col_masked": "Masked",
+        "log_col_crit_unmasked": "Crit. unmasked",
+        "log_col_high_unmasked": "High unmasked",
+    },
+}
+
+LEGAL_BASES_I18N = {
+    "ru": {
+        k: {"ground": v["ground"], "recommendation": v["recommendation"]}
+        for k, v in _RU_LEGAL_BASES.items()
+    },
+    "kk": {
+        "IIN": {
+            "ground": "«Дербес деректер туралы» ҚР Заңының 6-бабы, ҚР Цифрлық кодексінің 21-бабы: жеке тұлғаның негізгі ұлттық сәйкестендіргіші. Келісімсіз трансшекаралық беруге тыйым салынады (16-бап).",
+            "recommendation": "Міндетті түрде иесіздендіру қажет! Профильдеудің сыни тәуекелі.",
+        },
+        "BIN": {
+            "ground": "ҚР Цифрлық кодексінің 16 және 20-баптары: ашық тізілімдерден алынған заңды тұлғаның БСН-і жеке тұлғалардың дербес деректеріне жатпайды.",
+            "recommendation": "Мәтінде қалдыруға болады (әдепкі бойынша бүркемеленбейді).",
+        },
+        "DOC": {
+            "ground": "«Дербес деректер туралы» ҚР Заңының 6 және 11-баптары: жеке куәлік/төлқұжат деректемелері (қолжетімділігі шектеулі деректер).",
+            "recommendation": "Міндетті түрде иесіздендіру қажет! Құқықтық талдау үшін қажет емес.",
+        },
+        "FIO": {
+            "ground": "«Дербес деректер туралы» ҚР Заңының 6-бабы, ҚР Конституциясының 21-бабы, ҚР АК 114-бабы: жеке бастың тікелей сәйкестендіргіші және жеке өмір құпиясы (8, 16-баптар).",
+            "recommendation": "Контекстік рөлді сақтай отырып бүркемелеу ұсынылады.",
+        },
+        "PHONE": {
+            "ground": "«Дербес деректер туралы» ҚР Заңының 11-бабы, ҚР Конституциясының 21-бабы: телефон хабарламаларының құпиясы және субъектінің байланыс деректері.",
+            "recommendation": "Байланыс деректерінің таралуын болдырмау үшін жасыру ұсынылады.",
+        },
+        "EMAIL": {
+            "ground": "«Дербес деректер туралы» ҚР Заңының 11-бабы, ҚР Конституциясының 21-бабы: электрондық сәйкестендіргіш және хат жазысу құпиясы.",
+            "recommendation": "Бүркемелеу ұсынылады.",
+        },
+        "IBAN": {
+            "ground": "«Қазақстан Республикасындағы банктер және банк қызметі туралы» ҚР Заңының 50-бабы: банктік құпия және шот деректемелері.",
+            "recommendation": "Шот нөмірін жасыру ұсынылады.",
+        },
+        "ADDRESS": {
+            "ground": "«Дербес деректер туралы» ҚР Заңының 11-бабы, ҚР Конституциясының 21-бабы: тұрғылықты/тіркелген жері туралы мәліметтер (жеке өмір құпиясы).",
+            "recommendation": "Нақты мекенжай деректерін (көше, үй, пәтер) жасыру ұсынылады.",
+        },
+        "LOCATION": {
+            "ground": "Жалпы географиялық атау (қала/өңір). Көшеге байланбай нақты тұлғаны сәйкестендіруге мүмкіндік бермейді.",
+            "recommendation": "Әдетте қалдыру қауіпсіз (әдепкі бойынша бүркемеленбейді).",
+        },
+        "ORGANIZATION": {
+            "ground": "ҚР Цифрлық кодексінің 16 және 20-баптары: ашық тізілімдердегі заңды тұлға атаулары, жеке тұлғалардың ДД-не жатпайды.",
+            "recommendation": "Мәтінде қалдыруға болады (әдепкі бойынша бүркемеленбейді).",
+        },
+        "CUSTOM": {
+            "ground": "«Дербес деректер туралы» ҚР Заңының 11-бабы, ҚР АК 126-бабы: оператор қолмен белгілеген қолжетімділігі шектеулі ақпарат немесе коммерциялық құпия.",
+            "recommendation": "Оператордың шешімі бойынша бүркемеленеді (Human-in-the-loop).",
+        },
+    },
+    "en": {
+        "IIN": {
+            "ground": "Art. 6 RK Personal Data Law, Art. 21 RK Digital Code: primary national personal identifier (intangible benefit). Cross-border transfer prohibited without consent (Art. 16).",
+            "recommendation": "Must depersonalize! Critical profiling risk.",
+        },
+        "BIN": {
+            "ground": "Arts. 16 & 20 RK Digital Code: business identification number from public registries; not personal data of natural persons.",
+            "recommendation": "Safe to keep in text (unmasked by default).",
+        },
+        "DOC": {
+            "ground": "Arts. 6 & 11 RK Personal Data Law: national ID/passport details (restricted-access personal data).",
+            "recommendation": "Must depersonalize! Not needed for legal analysis.",
+        },
+        "FIO": {
+            "ground": "Art. 6 RK Personal Data Law, Art. 21 Constitution of the RK, Art. 114 RK Civil Code: direct personal identifier & privacy (Arts. 8 & 16).",
+            "recommendation": "Recommended to mask while preserving contextual legal role.",
+        },
+        "PHONE": {
+            "ground": "Art. 11 RK Personal Data Law, Art. 21 Constitution of the RK: secrecy of telephone communications & contact details.",
+            "recommendation": "Recommended to hide to prevent contact leakage.",
+        },
+        "EMAIL": {
+            "ground": "Art. 11 RK Personal Data Law, Art. 21 Constitution of the RK: electronic identifier & secrecy of correspondence.",
+            "recommendation": "Recommended to mask.",
+        },
+        "IBAN": {
+            "ground": "Art. 50 RK Law on Banks and Banking Activities: banking secrecy and financial account details.",
+            "recommendation": "Recommended to hide account number.",
+        },
+        "ADDRESS": {
+            "ground": "Art. 11 RK Personal Data Law, Art. 21 Constitution of the RK: residential/registration address (private life secrecy).",
+            "recommendation": "Recommended to hide exact street, building, and apartment details.",
+        },
+        "LOCATION": {
+            "ground": "General geographic name (city/region). Without street details, cannot identify an individual.",
+            "recommendation": "Usually safe to keep (unmasked by default).",
+        },
+        "ORGANIZATION": {
+            "ground": "Arts. 16 & 20 RK Digital Code: legal entity names from public registries; not personal data of individuals.",
+            "recommendation": "Can be kept in text (unmasked by default).",
+        },
+        "CUSTOM": {
+            "ground": "Art. 11 RK Personal Data Law, Art. 126 RK Civil Code: restricted-access data or trade secret flagged manually by the operator.",
+            "recommendation": "Masked by operator decision (Human-in-the-loop).",
+        },
+    },
+}
+
+
+def t(lang: str, key: str, **kwargs) -> str:
+    """Возвращает локализованную строку по коду языка (ru/kk/en) и ключу."""
+    bundle = TRANSLATIONS.get(lang, TRANSLATIONS["ru"])
+    text = bundle.get(key, TRANSLATIONS["ru"].get(key, key))
+    if kwargs:
+        return text.format(**kwargs)
+    return text
+
+
+def get_localized_risk(risk_ru: str, lang: str) -> str:
+    """Переводит канонический уровень риска для отображения в интерфейсе."""
+    return RISK_LABELS.get(lang, RISK_LABELS["ru"]).get(risk_ru, risk_ru)
+
+
+def get_localized_legal(
+    entity_type: str, lang: str, fallback_ground: str = "", fallback_rec: str = ""
+) -> Tuple[str, str]:
+    """Возвращает (правовое основание, рекомендация) для выбранного языка."""
+    lang_map = LEGAL_BASES_I18N.get(lang, LEGAL_BASES_I18N["ru"])
+    entry = lang_map.get(entity_type) or LEGAL_BASES_I18N["ru"].get(entity_type)
+    if entry:
+        return entry["ground"], entry["recommendation"]
+    return fallback_ground, fallback_rec
